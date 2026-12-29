@@ -116,6 +116,7 @@ jobs:
       - name: Build unsigned VeloFx iOS app & IPA
         env:
           AM_UNSIGNED: "1"
+          AM_GRADLE: ${{ github.workspace }}/gradlew
         run: |
           AM_SKIA_LIBS="$PWD/third_party/skia/out/ios-arm64" sh ios/build.sh iphoneos Release
 
