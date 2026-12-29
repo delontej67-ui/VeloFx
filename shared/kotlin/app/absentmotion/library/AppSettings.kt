@@ -65,13 +65,20 @@ class AppSettings(internal val context: Context) {
     private var accentState by mutableStateOf(prefs.getString("accent", null)?.toLongOrNull(16)?.toInt())
     private var uiFontState by mutableStateOf(prefs.getString("uiFont", null))
     private var allowLandscapeState by mutableStateOf(prefs.getBoolean("allowLandscape", false))
+    private var editorLayoutState by mutableStateOf(prefs.getString("velofx_editorLayout", "velofx") ?: "velofx")
+    private var useLayoutPaletteState by mutableStateOf(prefs.getBoolean("velofx_useLayoutPalette", false))
 
     private fun show(palette: app.absentmotion.ui.theme.Palette) = androidx.compose.runtime.snapshots.Snapshot.global { Am.palette = palette }
 
-    private fun look(accent: Int? = accentState) = Accents.apply(Themes.palette(context, themeState, systemDarkState), accent)
+    private fun look(accent: Int? = accentState): Palette {
+        val base = if (useLayoutPaletteState) Palette.forLayout(editorLayoutState) ?: Themes.palette(context, themeState, systemDarkState) else Themes.palette(context, themeState, systemDarkState)
+        return Accents.apply(base, accent)
+    }
 
     init {
         if (!prefs.contains("theme")) prefs.edit().putString("theme", themeState).apply()
+        val savedLayout = editorLayoutState
+        androidx.compose.runtime.snapshots.Snapshot.global { app.absentmotion.ui.theme.LayoutStyle.current = savedLayout }
         show(look())
         val scrims = prefs.getBoolean("scrimCloses", true)
         androidx.compose.runtime.snapshots.Snapshot.global { app.absentmotion.ui.theme.Scrims.closes = scrims }
@@ -103,7 +110,20 @@ class AppSettings(internal val context: Context) {
 
     fun restoreLook() { show(look()) }
 
-    val themeAccent: androidx.compose.ui.graphics.Color get() = Themes.palette(context, themeState, systemDarkState).HomeAccent
+    var editorLayout: String
+        get() = editorLayoutState
+        set(value) {
+            val clean = if (value in app.absentmotion.ui.theme.LayoutStyle.ids) value else "velofx"
+            val ownPalette = clean != "motion"
+            editorLayoutState = clean
+            useLayoutPaletteState = ownPalette
+            accentState = null
+            prefs.edit().remove("accent").putString("velofx_editorLayout", clean).putBoolean("velofx_useLayoutPalette", ownPalette).apply()
+            androidx.compose.runtime.snapshots.Snapshot.global { app.absentmotion.ui.theme.LayoutStyle.current = clean }
+            show(look())
+        }
+
+    val themeAccent: androidx.compose.ui.graphics.Color get() = ((if (useLayoutPaletteState) Palette.forLayout(editorLayoutState) else null) ?: Themes.palette(context, themeState, systemDarkState)).HomeAccent
 
     var uiFont: String?
         get() = uiFontState
@@ -615,7 +635,8 @@ class AppSettings(internal val context: Context) {
         get() = themeState
         set(value) {
             themeState = value
-            prefs.edit().putString("theme", value).apply()
+            useLayoutPaletteState = false
+            prefs.edit().putString("theme", value).putBoolean("velofx_useLayoutPalette", false).apply()
             if (value == Themes.SYSTEM) systemDarkState = app.absentmotion.platform.systemDark(context)
             show(look())
         }

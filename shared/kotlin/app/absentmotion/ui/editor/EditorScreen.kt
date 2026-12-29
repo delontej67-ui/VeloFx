@@ -404,17 +404,28 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             }
             val scroll = androidx.compose.foundation.rememberScrollState()
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
-            val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+            val layoutStyle = app.absentmotion.ui.theme.LayoutStyle
+            val barRadius = layoutStyle.barRadiusDp.dp
+            val stageRadius = layoutStyle.stageRadiusDp.dp
+            val floating = layoutStyle.floatingBars
+            val framed = layoutStyle.framedStage
+            val bottomPlay = layoutStyle.bottomPlayBar && !beside
+            val topBar: @Composable () -> Unit = {
                 EditorTopBar(
                     state, onExit,
-                    Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 10.dp, vertical = 3.dp)
-                        .clip(RoundedCornerShape(16.dp)).background(Am.Panel).stillLayer(state)
-                        .enterFade(skip = shown).tutorialGuard(any = true),
+                    Modifier.fillMaxWidth().height(if (layoutStyle.sharpChrome) 38.dp else 46.dp)
+                        .padding(horizontal = if (floating) 8.dp else 0.dp, vertical = if (floating) 3.dp else 0.dp)
+                        .clip(RoundedCornerShape(barRadius)).background(if (floating) Am.Panel else Am.TopBar)
+                        .border(if (floating) 0.9.dp else 0.dp, if (floating) Am.Accent.copy(alpha = 0.32f) else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(barRadius))
+                        .stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true),
                 )
+            }
+            val stage: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 Box(
-                    Modifier.fillMaxWidth().weight(1f).padding(horizontal = 9.dp, vertical = 7.dp)
-                        .clip(RoundedCornerShape(20.dp)).background(Am.PreviewBg)
-                        .border(1.dp, Am.Line.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+                    Modifier.fillMaxWidth().weight(1f)
+                        .padding(horizontal = if (framed) 8.dp else 0.dp, vertical = if (framed) 6.dp else 0.dp)
+                        .clip(RoundedCornerShape(stageRadius)).background(Am.PreviewBg)
+                        .border(if (framed) 1.dp else 0.dp, if (framed) Am.Accent.copy(alpha = if (layoutStyle.sharpChrome) 0.5f else 0.32f) else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(stageRadius))
                         .tutorialTarget("preview"),
                 ) {
                     Preview(state, Modifier.fillMaxSize())
@@ -424,9 +435,13 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                     if (state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomStart).padding(12.dp).tutorialTarget("transition"))
                     HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
                 }
+            }
+            val playBar: @Composable () -> Unit = {
                 Box(
-                    Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 9.dp, vertical = 3.dp)
-                        .clip(RoundedCornerShape(15.dp)).background(Am.Panel)
+                    Modifier.fillMaxWidth().height(if (layoutStyle.sharpChrome) 38.dp else 48.dp)
+                        .padding(horizontal = if (floating) 10.dp else 0.dp, vertical = if (floating) 3.dp else 0.dp)
+                        .clip(RoundedCornerShape(if (floating) 20.dp else barRadius)).background(if (floating) Am.Panel else Am.TimelineBg)
+                        .border(if (floating) 0.9.dp else 0.dp, if (floating) Am.Accent.copy(alpha = 0.38f) else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(if (floating) 20.dp else barRadius))
                         .enterFade(skip = shown).tutorialTarget("playbar"),
                 ) {
                     PlayBar(state, Modifier.fillMaxSize().stillLayer(state).tutorialGuard(any = true))
@@ -442,11 +457,22 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f).fillMaxHeight(), content = top)
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    topBar()
+                    stage()
+                    playBar()
+                }
                 bottom(Modifier.weight(1f).height(lower))
             } else Column(Modifier.fillMaxSize()) {
-                top()
-                bottom(Modifier.fillMaxWidth().height(lower))
+                topBar()
+                stage()
+                if (bottomPlay) {
+                    bottom(Modifier.fillMaxWidth().height(lower))
+                    playBar()
+                } else {
+                    playBar()
+                    bottom(Modifier.fillMaxWidth().height(lower))
+                }
             }
         }
 }
@@ -652,4 +678,3 @@ internal fun steadyFrame(position: Double, shown: Int, stepped: Boolean, perTick
         else -> frame
     }
 }
-

@@ -103,10 +103,11 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
             Spacer(Modifier.height(8.dp))
             PresetTools(savedPresets.isNotEmpty()) { rev++ }
         } else {
+            val cardRadius = app.absentmotion.ui.theme.LayoutStyle.cardRadiusDp.dp
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 12.dp)
-                    .clip(RoundedCornerShape(22.dp)).background(Am.Card)
-                    .border(1.dp, Am.HomeLine, RoundedCornerShape(22.dp)).padding(16.dp),
+                    .clip(RoundedCornerShape(cardRadius)).background(Am.Card)
+                    .border(1.dp, Am.HomeLine, RoundedCornerShape(cardRadius)).padding(16.dp),
             ) {
                 Text("YOUR CREATIVE STARTING POINT", color = Am.HomeAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.25.sp)
                 Spacer(Modifier.height(5.dp))

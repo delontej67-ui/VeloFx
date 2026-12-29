@@ -8,14 +8,17 @@ struct PlayBar: View {
     @State private var copyAt = CGRect.zero
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
         HStack(spacing: 0) {
             if !transportOnly {
                 cell(ChromeIcons.shared.Undo, R.play_undo, enabled: state.canUndo) { state.undo() }.tutorialSpot("undo")
                 cell(ChromeIcons.shared.Redo, R.play_redo, enabled: state.canRedo) { state.redo() }.tutorialSpot("redo")
+                if mode.sharpChrome { divider }
             }
             cell(ChromeIcons.shared.SkipBack, R.play_skip_back, long: { state.skipToStart() }) { state.skipBack() }.tutorialSpot("skip_back")
             PlayButton(state: state).tutorialSpot("play")
             cell(ChromeIcons.shared.SkipForward, R.play_skip_forward, long: { state.skipToEnd() }) { state.skipForward() }.tutorialSpot("skip_forward")
+            if mode.sharpChrome { divider }
             cell(ChromeIcons.shared.CopyPaste, R.play_copy_paste) { copying = true }.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { copyAt = $0 }
             if !transportOnly {
                 cell(state.previewPanelOpen ? ChromeIcons.shared.PreviewModeOpen : ChromeIcons.shared.PreviewMode, R.play_preview_mode, size: CGSize(width: 24, height: 36)) { animate { state.previewPanelOpen.toggle() } }
@@ -23,8 +26,12 @@ struct PlayBar: View {
             }
         }
         .frame(maxHeight: .infinity)
-        .background(Am.TimelineBg)
+        .background(mode.floatingBars ? Am.Panel : mode == .capcut ? Am.TopBar : Am.TimelineBg)
         .layer(copying) { CopyPasteMenu(state: state, at: copyAt) { copying = false } }
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Am.Line).frame(width: 0.8).padding(.vertical, 8)
     }
 
     private func cell(_ icon: ImageVector, _ name: Int32, enabled: Bool = true, size: CGSize = CGSize(width: 24, height: 24), long: (() -> Void)? = nil, action: @escaping () -> Void) -> some View {
@@ -39,8 +46,22 @@ struct PlayButton: View {
     @State private var frame = CGRect.zero
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
         let settings = state.settings, active = state.playing || state.countInRemaining > 0
-        return Press(tr(active ? R.play_pause : R.play_play), long: { options = true }, action: { state.togglePlayback() }) { Icon(active ? ChromeIcons.shared.Pause : settings.loopingPlay && loops ? ChromeIcons.shared.PlayRepeat : ChromeIcons.shared.Play, 24).fill() }
+        let accentPlay = mode == .blurrr || mode == .capcut || mode == .velofx
+        let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 18 : 6, style: .continuous)
+        return Press(tr(active ? R.play_pause : R.play_play), long: { options = true }, action: { state.togglePlayback() }) {
+            Group {
+                if accentPlay {
+                    Icon(active ? ChromeIcons.shared.Pause : settings.loopingPlay && loops ? ChromeIcons.shared.PlayRepeat : ChromeIcons.shared.Play, 20, Am.OnAccent)
+                        .frame(width: mode == .capcut ? 42 : 38, height: 32)
+                        .background(Am.Accent, in: shape)
+                } else {
+                    Icon(active ? ChromeIcons.shared.Pause : settings.loopingPlay && loops ? ChromeIcons.shared.PlayRepeat : ChromeIcons.shared.Play, 24)
+                }
+            }
+            .fill()
+        }
             .overlay(alignment: .topTrailing) {
                 if let speed = state.shuttleLabel { label(speed, 10, Am.Accent, .bold).fixedSize() }
                 else if settings.countIn != 0 || settings.playbackSpeed != 4 { Circle().fill(Am.Accent).box(6).padding(3) }

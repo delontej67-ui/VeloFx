@@ -51,7 +51,8 @@ struct EditorTopBar: View {
             }
             if layer == nil {
                 ToolBadges()
-                BarButton(ChromeIcons.shared.Gear, tr(R.topbar_project_settings), width: 40) { act { settingsOpen = true } }.tutorialSpot("gear")
+                VeloFxLayoutBadgeButton(compact: true, tint: Am.OnDark)
+                BarButton(ChromeIcons.shared.Gear, tr(R.topbar_project_settings), width: 36) { act { settingsOpen = true } }.tutorialSpot("gear")
                 export
             } else if effects, let layer {
                 EffectsMore(state: state, layer: layer, wide: false).frame(width: 40)
@@ -65,7 +66,7 @@ struct EditorTopBar: View {
             }
         }
         .frame(maxHeight: .infinity)
-        .background((layer == nil ? Am.TimelineBg : inPanel ? Am.Button : Am.TopBar).ignoresSafeArea(edges: place == .whole ? [.top, .horizontal] : .top))
+        .background((layer == nil ? (VeloFxLayoutStore.shared.current.floatingBars ? Am.Panel : Am.TopBar) : inPanel ? Am.Button : Am.TopBar).ignoresSafeArea(edges: place == .whole ? [.top, .horizontal] : .top))
         .animation(.enter, value: layer?.id)
         .animation(.enter, value: state.panel)
         .layer(settingsOpen) { ProjectSettingsPopup(state: state) { settingsOpen = false } }
@@ -74,8 +75,17 @@ struct EditorTopBar: View {
     }
 
     private var export: some View {
-        Press(tr(state.inGroup ? R.export_group : R.topbar_export_share), action: { act { state.playing = false; state.exportOpen = true } }) {
-            Icon(ChromeIcons.shared.Share, 18, Am.OnAccent).frame(width: 40, height: 30).glass(Capsule(), tint: Am.Accent, interactive: true).frame(width: 52, height: 42)
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 15 : mode.buttonRadius, style: .continuous)
+        return Press(tr(state.inGroup ? R.export_group : R.topbar_export_share), action: { act { state.playing = false; state.exportOpen = true } }) {
+            Group {
+                if mode == .capcut || mode == .blurrr || mode.sharpChrome {
+                    Icon(ChromeIcons.shared.Share, 17, Am.OnAccent).frame(width: 40, height: 28).background(Am.Accent, in: shape)
+                } else {
+                    Icon(ChromeIcons.shared.Share, 18, Am.OnAccent).frame(width: 40, height: 30).glass(shape, tint: Am.Accent, interactive: true)
+                }
+            }
+            .frame(width: 50, height: mode.topBarHeight)
         }
         .tutorialSpot("export").tutorialGuard()
     }

@@ -973,11 +973,12 @@ private fun ProjectCard(
     val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val pick = remember { HoldPick() }
     val corner = if (square) Alignment.TopEnd else Alignment.CenterEnd
+    val cardRadius = app.absentmotion.ui.theme.LayoutStyle.cardRadiusDp.dp
     Box(
         modifier.padding(bottom = 14.dp).fillMaxWidth().then(if (square) Modifier.aspectRatio(1f) else Modifier.heightIn(min = 116.dp))
             .onGloballyPositioned { coords[0] = it }
-            .clip(RoundedCornerShape(20.dp)).background(Am.Card)
-            .border(if (selected) 2.dp else 1.dp, animatedColor(if (selected) Am.Accent else Am.HomeLine), RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(cardRadius)).background(Am.Card)
+            .border(if (selected) 2.dp else 1.dp, animatedColor(if (selected) Am.Accent else Am.HomeLine), RoundedCornerShape(cardRadius))
             .combinedClickable(onLongClick = onChoose, onClick = if (selecting) onChoose else onOpen),
     ) {
         if (square) SquareProject(info, version, thumbs, pinned, place)
@@ -996,8 +997,7 @@ private fun ProjectCard(
                 else facts(info).forEachIndexed { i, row ->
                     if (i > 0) Spacer(Modifier.height(4.dp))
                     Row { row.forEach { (icon, text) -> Fact(icon, text) } }
-                }
-                if (place != null) FolderFact(place, Am.HomeAccent, Modifier.padding(top = 4.dp))
+                }                if (place != null) FolderFact(place, Am.HomeAccent, Modifier.padding(top = 4.dp))
             }
         }
         if (selecting) Box(Modifier.align(corner).size(48.dp), contentAlignment = Alignment.Center) {

@@ -62,11 +62,11 @@ enum VeloFxLayout: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .velofx: return "Floating cyan studio"
-        case .blurrr: return "Lime rounded floating deck"
-        case .capcut: return "Bottom transport, turquoise"
-        case .nodevideo: return "Sharp pro blue chrome"
-        case .aftereffects: return "Dense pro dock, blue"
-        case .motion: return "Original classic layout"
+        case .blurrr: return "Lime deck & bottom dock"
+        case .capcut: return "Black stage, bottom bar"
+        case .nodevideo: return "Sharp cobalt pro chrome"
+        case .aftereffects: return "Dense docked pro panels"
+        case .motion: return "Classic theme layout"
         }
     }
 
@@ -76,17 +76,17 @@ enum VeloFxLayout: String, CaseIterable, Identifiable {
         case .blurrr: return Color(red: 0.64, green: 0.90, blue: 0.21)
         case .capcut: return Color(red: 0.0, green: 0.90, blue: 0.82)
         case .nodevideo: return Color(red: 0.23, green: 0.51, blue: 0.96)
-        case .aftereffects: return Color(red: 0.15, green: 0.50, blue: 0.92)
+        case .aftereffects: return Color(red: 0.18, green: 0.55, blue: 0.92)
         case .motion: return Am.Accent
         }
     }
 
     var canvas: Color {
         switch self {
-        case .velofx: return Color(red: 0.035, green: 0.039, blue: 0.059)
-        case .blurrr: return Color(red: 0.04, green: 0.05, blue: 0.065)
+        case .velofx: return Color(red: 0.031, green: 0.047, blue: 0.086)
+        case .blurrr: return Color(red: 0.039, green: 0.051, blue: 0.071)
         case .capcut: return Color.black
-        case .nodevideo: return Color(red: 0.043, green: 0.047, blue: 0.067)
+        case .nodevideo: return Color(red: 0.039, green: 0.051, blue: 0.078)
         case .aftereffects: return Color(red: 0.071, green: 0.071, blue: 0.078)
         case .motion: return Am.TopBar
         }
@@ -94,21 +94,113 @@ enum VeloFxLayout: String, CaseIterable, Identifiable {
 
     var topBarHeight: CGFloat {
         switch self {
-        case .velofx: return 44
-        case .blurrr: return 40
-        case .capcut: return 40
-        case .nodevideo, .aftereffects: return 36
+        case .velofx: return 46
+        case .blurrr: return 42
+        case .capcut: return 38
+        case .nodevideo: return 36
+        case .aftereffects: return 36
         case .motion: return 42
         }
     }
 
     var playBarHeight: CGFloat {
         switch self {
-        case .velofx: return 44
-        case .blurrr: return 42
+        case .velofx: return 46
+        case .blurrr: return 48
         case .capcut: return 48
-        case .nodevideo, .aftereffects: return 38
+        case .nodevideo: return 38
+        case .aftereffects: return 36
         case .motion: return 46
+        }
+    }
+
+    var cardRadius: CGFloat {
+        switch self {
+        case .velofx: return 20
+        case .blurrr: return 22
+        case .capcut: return 12
+        case .nodevideo: return 6
+        case .aftereffects: return 3
+        case .motion: return 18
+        }
+    }
+
+    var barRadius: CGFloat {
+        switch self {
+        case .velofx: return 16
+        case .blurrr: return 18
+        case .capcut: return 10
+        case .nodevideo: return 4
+        case .aftereffects: return 0
+        case .motion: return 0
+        }
+    }
+
+    var stageRadius: CGFloat {
+        switch self {
+        case .velofx: return 18
+        case .blurrr: return 20
+        case .capcut: return 0
+        case .nodevideo: return 6
+        case .aftereffects: return 0
+        case .motion: return 0
+        }
+    }
+
+    var stageHorizontalPadding: CGFloat {
+        switch self {
+        case .velofx: return 8
+        case .blurrr: return 8
+        case .nodevideo: return 4
+        default: return 0
+        }
+    }
+
+    var stageVerticalPadding: CGFloat {
+        switch self {
+        case .velofx: return 6
+        case .blurrr: return 6
+        case .nodevideo: return 3
+        default: return 0
+        }
+    }
+
+    var timelineRadius: CGFloat {
+        switch self {
+        case .velofx: return 20
+        case .blurrr: return 22
+        case .capcut: return 12
+        case .nodevideo: return 4
+        case .aftereffects: return 0
+        case .motion: return 0
+        }
+    }
+
+    var buttonRadius: CGFloat {
+        switch self {
+        case .velofx, .blurrr, .motion: return 999
+        case .capcut: return 10
+        case .nodevideo: return 5
+        case .aftereffects: return 3
+        }
+    }
+
+    var badgeRadius: CGFloat {
+        switch self {
+        case .velofx, .blurrr, .motion: return 999
+        case .capcut: return 12
+        case .nodevideo: return 7
+        case .aftereffects: return 4
+        }
+    }
+
+    var cardBorderWidth: CGFloat {
+        switch self {
+        case .velofx, .blurrr: return 1
+        case .capcut: return 0.7
+        case .nodevideo: return 1
+        case .aftereffects: return 1
+        case .motion: return 0
         }
     }
 
@@ -116,39 +208,151 @@ enum VeloFxLayout: String, CaseIterable, Identifiable {
     var bottomPlayBar: Bool { self == .blurrr || self == .capcut || self == .aftereffects }
     var roundedTimeline: Bool { self == .velofx || self == .blurrr || self == .capcut }
     var framedStage: Bool { self == .velofx || self == .blurrr || self == .nodevideo }
+    var sharpChrome: Bool { self == .nodevideo || self == .aftereffects }
+    var showPanelHeaderStrip: Bool { self == .aftereffects || self == .nodevideo }
+    var prefersFlatHomeBar: Bool { self == .capcut || self == .nodevideo || self == .aftereffects }
+    var prefersCompactCards: Bool { self == .capcut || self == .nodevideo || self == .aftereffects }
+    var iconStyle: String {
+        switch self {
+        case .velofx: return "sparkles"
+        case .blurrr: return "square.grid.2x2.fill"
+        case .capcut: return "scissors"
+        case .nodevideo: return "point.3.connected.trianglepath.dotted"
+        case .aftereffects: return "square.stack.3d.up.fill"
+        case .motion: return "slider.horizontal.3"
+        }
+    }
+
     var extraTimeline: CGFloat {
         switch self {
-        case .blurrr, .velofx: return 20
-        case .aftereffects: return 32
+        case .velofx: return 18
+        case .blurrr: return 26
+        case .capcut: return 12
+        case .aftereffects: return 38
         default: return 0
         }
+    }
+
+    var panelLabel: String {
+        switch self {
+        case .aftereffects: return "COMPOSITION • TIMELINE"
+        case .nodevideo: return "NODES & TRACKS"
+        case .blurrr: return "DECK"
+        default: return ""
+        }
+    }
+
+    static var current: VeloFxLayout {
+        VeloFxLayout(rawValue: UserDefaults.standard.string(forKey: "velofx.editorLayout") ?? "") ?? .velofx
+    }
+}
+
+@Observable final class VeloFxLayoutStore {
+    static let shared = VeloFxLayoutStore()
+    static let storageKey = "velofx.editorLayout"
+
+    var current: VeloFxLayout {
+        didSet {
+            UserDefaults.standard.set(current.rawValue, forKey: Self.storageKey)
+        }
+    }
+    var pickerOpen = false
+
+    private init() {
+        let saved = UserDefaults.standard.string(forKey: Self.storageKey)
+        current = saved.flatMap(VeloFxLayout.init(rawValue:)) ?? .velofx
+    }
+
+    func applyOnLaunch(settings: AppSettings) {
+        let saved = UserDefaults.standard.string(forKey: Self.storageKey)
+        let chosen = saved.flatMap(VeloFxLayout.init(rawValue:)) ?? .velofx
+        current = chosen
+        if saved == nil || settings.editorLayout != chosen.rawValue {
+            settings.editorLayout = chosen.rawValue
+        }
+    }
+
+    func select(_ layout: VeloFxLayout, settings: AppSettings?) {
+        Haptic.tick()
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+            current = layout
+            if let settings {
+                settings.editorLayout = layout.rawValue
+            }
+        }
+        Reads.shared.flush()
+    }
+}
+
+struct VeloFxLayoutBadgeButton: View {
+    var compact = false
+    var tint: Color? = nil
+
+    var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
+        Button {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.88)) {
+                VeloFxLayoutStore.shared.pickerOpen = true
+            }
+        } label: {
+            if compact {
+                Image(systemName: "rectangle.3.group")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(tint ?? mode.accent)
+                    .frame(width: 34, height: 34)
+            } else {
+                HStack(spacing: 4) {
+                    Circle().fill(mode.accent).frame(width: 6, height: 6)
+                    Text(mode.title)
+                        .font(.system(size: 10.5, weight: .semibold))
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 8, weight: .bold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Color.black.opacity(0.68), in: RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 999 : mode.barRadius, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 999 : mode.barRadius, style: .continuous)
+                        .strokeBorder(mode.accent.opacity(0.6), lineWidth: 0.9)
+                )
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Change app layout, current: \(mode.title)")
     }
 }
 
 struct VeloFxLayoutPickerSheet: View {
-    @Binding var selected: String
+    let settings: AppSettings?
     let close: () -> Void
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
     var body: some View {
+        let selected = VeloFxLayoutStore.shared.current
         ZStack {
-            Color.black.opacity(0.62).ignoresSafeArea().onTapGesture(perform: close)
+            Color.black.opacity(0.68).ignoresSafeArea().onTapGesture(perform: close)
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
+                HStack(spacing: 10) {
+                    Image(systemName: "rectangle.3.group.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(selected.accent)
+                        .frame(width: 34, height: 34)
+                        .background(selected.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Editor Layout")
-                            .font(.system(size: 16, weight: .bold))
+                        Text("Workspace Layout")
+                            .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(.white)
-                        Text("Switch interface style without losing any feature")
+                        Text("Changes bars, panels, home, and colors across VeloFx")
                             .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.62))
+                            .foregroundStyle(.white.opacity(0.64))
                     }
                     Spacer()
                     Button(action: close) {
                         Image(systemName: "xmark")
                             .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(.white.opacity(0.85))
-                            .frame(width: 28, height: 28)
+                            .frame(width: 30, height: 30)
                             .background(Color.white.opacity(0.1), in: Circle())
                     }
                     .buttonStyle(.plain)
@@ -156,19 +360,19 @@ struct VeloFxLayoutPickerSheet: View {
 
                 LazyVGrid(columns: columns, spacing: 10) {
                     ForEach(VeloFxLayout.allCases) { item in
-                        let active = selected == item.rawValue
+                        let active = selected == item
                         Button {
-                            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
-                                selected = item.rawValue
-                            }
+                            VeloFxLayoutStore.shared.select(item, settings: settings)
                             close()
                         } label: {
                             VStack(alignment: .leading, spacing: 8) {
                                 layoutPreview(item)
                                 HStack(spacing: 6) {
-                                    Circle().fill(item.accent).frame(width: 8, height: 8)
+                                    Image(systemName: item.iconStyle)
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .foregroundStyle(item.accent)
                                     Text(item.title)
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 13, weight: .bold))
                                         .foregroundStyle(.white)
                                         .lineLimit(1)
                                     Spacer(minLength: 2)
@@ -184,10 +388,10 @@ struct VeloFxLayoutPickerSheet: View {
                                     .lineLimit(1)
                             }
                             .padding(10)
-                            .background(Color(red: 0.09, green: 0.10, blue: 0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .background(item.canvas.opacity(0.95), in: RoundedRectangle(cornerRadius: max(item.cardRadius - 4, 6), style: .continuous))
                             .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(active ? item.accent : Color.white.opacity(0.1), lineWidth: active ? 1.5 : 0.8)
+                                RoundedRectangle(cornerRadius: max(item.cardRadius - 4, 6), style: .continuous)
+                                    .strokeBorder(active ? item.accent : Color.white.opacity(0.12), lineWidth: active ? 1.8 : 0.8)
                             )
                         }
                         .buttonStyle(.plain)
@@ -195,38 +399,84 @@ struct VeloFxLayoutPickerSheet: View {
                 }
             }
             .padding(16)
-            .frame(maxWidth: 420)
-            .background(Color(red: 0.06, green: 0.07, blue: 0.10), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-            .padding(20)
+            .frame(maxWidth: 440)
+            .background(Color(red: 0.06, green: 0.07, blue: 0.10), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+            .padding(18)
         }
         .transition(.opacity.combined(with: .scale(scale: 0.96)))
     }
 
     private func layoutPreview(_ item: VeloFxLayout) -> some View {
-        VStack(spacing: 3) {
-            RoundedRectangle(cornerRadius: item.floatingBars ? 4 : 1)
-                .fill(Color.white.opacity(0.22))
-                .frame(height: 6)
-                .padding(.horizontal, item.floatingBars ? 4 : 0)
-            RoundedRectangle(cornerRadius: item.framedStage ? 4 : 1)
-                .fill(item.accent.opacity(0.22))
-                .overlay(RoundedRectangle(cornerRadius: item.framedStage ? 4 : 1).strokeBorder(item.accent.opacity(0.65), lineWidth: 0.7))
-                .frame(height: 22)
-                .padding(.horizontal, item.framedStage ? 3 : 0)
+        let barCorner: CGFloat = item.floatingBars ? 4 : (item.sharpChrome ? 1 : 2)
+        let stageCorner: CGFloat = item.framedStage ? (item.sharpChrome ? 2 : 5) : 0
+        return VStack(spacing: item.sharpChrome ? 2 : 3) {
+            HStack(spacing: 3) {
+                Circle().fill(Color.white.opacity(0.45)).frame(width: 4, height: 4)
+                RoundedRectangle(cornerRadius: 2).fill(Color.white.opacity(0.22)).frame(height: 3)
+                RoundedRectangle(cornerRadius: barCorner).fill(item.accent).frame(width: 14, height: 5)
+            }
+            .padding(.horizontal, 4)
+            .frame(height: 8)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: barCorner))
+            .padding(.horizontal, item.floatingBars ? 3 : 0)
+
+            RoundedRectangle(cornerRadius: stageCorner)
+                .fill(item.accent.opacity(0.16))
+                .overlay(
+                    ZStack {
+                        if item.framedStage {
+                            RoundedRectangle(cornerRadius: stageCorner).strokeBorder(item.accent.opacity(0.65), lineWidth: 0.8)
+                        }
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 7))
+                            .foregroundStyle(item.accent.opacity(0.8))
+                    }
+                )
+                .frame(height: 24)
+                .padding(.horizontal, item.framedStage ? 2 : 0)
+
             if item.bottomPlayBar {
-                RoundedRectangle(cornerRadius: 3).fill(Color.white.opacity(0.14)).frame(height: 15)
-                RoundedRectangle(cornerRadius: 3).fill(item.accent.opacity(0.55)).frame(height: 6)
+                timelineThumb(item)
+                transportThumb(item, barCorner: barCorner)
             } else {
-                RoundedRectangle(cornerRadius: item.floatingBars ? 4 : 1)
-                    .fill(item.accent.opacity(0.55))
-                    .frame(height: 6)
-                    .padding(.horizontal, item.floatingBars ? 6 : 0)
-                RoundedRectangle(cornerRadius: 3).fill(Color.white.opacity(0.14)).frame(height: 15)
+                transportThumb(item, barCorner: barCorner)
+                timelineThumb(item)
             }
         }
         .padding(5)
-        .background(item.canvas, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(item.canvas, in: RoundedRectangle(cornerRadius: item.sharpChrome ? 4 : 9, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: item.sharpChrome ? 4 : 9, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
+    }
+
+    private func transportThumb(_ item: VeloFxLayout, barCorner: CGFloat) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(Color.white.opacity(0.35)).frame(width: 3, height: 3)
+            Spacer()
+            Circle().fill(item.accent).frame(width: 5, height: 5)
+            Spacer()
+            Circle().fill(Color.white.opacity(0.35)).frame(width: 3, height: 3)
+        }
+        .padding(.horizontal, 6)
+        .frame(height: 8)
+        .background(item.accent.opacity(item.floatingBars ? 0.22 : 0.14), in: RoundedRectangle(cornerRadius: barCorner))
+        .padding(.horizontal, item.floatingBars ? 5 : 0)
+    }
+
+    private func timelineThumb(_ item: VeloFxLayout) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if item.showPanelHeaderStrip {
+                Rectangle().fill(item.accent.opacity(0.45)).frame(height: 1.5)
+            } else if item.roundedTimeline {
+                Capsule().fill(item.accent.opacity(0.7)).frame(width: 14, height: 1.5).frame(maxWidth: .infinity)
+            }
+            RoundedRectangle(cornerRadius: item.sharpChrome ? 1 : 2).fill(item.accent.opacity(0.55)).frame(width: 52, height: 4)
+            RoundedRectangle(cornerRadius: item.sharpChrome ? 1 : 2).fill(Color.white.opacity(0.28)).frame(width: 38, height: 4).padding(.leading, 12)
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: item.sharpChrome ? 1 : 4))
     }
 }
 
@@ -234,13 +484,11 @@ struct PhoneEditor: View {
     let host: EditorHost
     let exit: () -> Void
     @Environment(\.tablet) private var tablet
-    @AppStorage("velofx.editorLayout") private var layoutRaw: String = VeloFxLayout.velofx.rawValue
-    @State private var layoutPickerOpen = false
     @State private var naming = false
     @State private var named = false
     @State private var keyboard: CGFloat = 0
     private var state: EditorState { host.state }
-    private var mode: VeloFxLayout { VeloFxLayout(rawValue: layoutRaw) ?? .velofx }
+    private var mode: VeloFxLayout { VeloFxLayoutStore.shared.current }
 
     static func wanted(_ tablet: Bool) -> CGFloat { tablet ? max(280, Room.size.height * 2 / 5) : 280 }
     static func beside(_ size: CGSize) -> Bool { size.width >= 560 && size.height < 480 && size.width > size.height }
@@ -252,110 +500,120 @@ struct PhoneEditor: View {
         return keyboard > 0 && height <= Room.size.height - keyboard ? min(usual, state.addOpen ? 244 : min(max(height - 88 - 200, 110), LowerPanels.height)) : usual
     }
 
-    private var layoutPill: some View {
-        Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.88)) {
-                layoutPickerOpen = true
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Circle().fill(mode.accent).frame(width: 6, height: 6)
-                Text(mode.title)
-                    .font(.system(size: 10, weight: .semibold))
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .bold))
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(Color.black.opacity(0.62), in: Capsule())
-            .overlay(Capsule().strokeBorder(mode.accent.opacity(0.55), lineWidth: 0.9))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Change editor layout, current: \(mode.title)")
-    }
-
     private func topBarView() -> some View {
         let floating = mode.floatingBars
+        let shape = RoundedRectangle(cornerRadius: mode.barRadius, style: .continuous)
         return EditorTopBar(state: state, exit: exit)
             .frame(height: mode.topBarHeight)
-            .clipShape(RoundedRectangle(cornerRadius: floating ? 14 : 0, style: .continuous))
+            .clipShape(shape)
             .overlay {
                 if floating {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(mode.accent.opacity(0.28), lineWidth: 0.8)
-                } else if mode == .nodevideo || mode == .aftereffects {
-                    VStack { Spacer(); Rectangle().fill(mode.accent.opacity(0.35)).frame(height: 1) }
+                    shape.strokeBorder(mode.accent.opacity(0.32), lineWidth: 0.9)
+                } else if mode.sharpChrome {
+                    VStack { Spacer(); Rectangle().fill(mode.accent.opacity(0.45)).frame(height: 1) }
+                } else if mode == .capcut {
+                    VStack { Spacer(); Rectangle().fill(Am.Line.opacity(0.75)).frame(height: 0.8) }
                 }
             }
             .padding(.horizontal, floating ? 8 : 0)
             .padding(.top, floating ? 4 : 0)
+            .padding(.bottom, floating ? 2 : 0)
             .tutorialGuard(any: true)
             .onPreferenceChange(NamingKey.self) { [$naming] on in $naming.wrappedValue = on }
     }
 
     private func stageView() -> some View {
         let framed = mode.framedStage
+        let shape = RoundedRectangle(cornerRadius: mode.stageRadius, style: .continuous)
         return EditorStage(state: state)
-            .clipShape(RoundedRectangle(cornerRadius: framed ? (mode == .nodevideo ? 6 : 14) : 0, style: .continuous))
+            .clipShape(shape)
             .overlay {
                 if framed {
-                    RoundedRectangle(cornerRadius: mode == .nodevideo ? 6 : 14, style: .continuous)
-                        .strokeBorder(mode.accent.opacity(mode == .nodevideo ? 0.45 : 0.30), lineWidth: 1)
+                    shape.strokeBorder(mode.accent.opacity(mode == .nodevideo ? 0.55 : 0.34), lineWidth: 1)
+                } else if mode == .aftereffects {
+                    Rectangle().strokeBorder(Am.Line, lineWidth: 1)
                 }
             }
-            .overlay(alignment: .topTrailing) {
-                layoutPill
-                    .padding(.top, 8)
-                    .padding(.trailing, state.previewPanelOpen ? 63 : 8)
-            }
-            .padding(.horizontal, framed ? (mode == .nodevideo ? 4 : 8) : 0)
-            .padding(.vertical, framed ? (mode == .nodevideo ? 3 : 6) : 0)
+            .padding(.horizontal, mode.stageHorizontalPadding)
+            .padding(.vertical, mode.stageVerticalPadding)
             .tutorialSpot("preview")
     }
 
     private func playBarView() -> some View {
         let floating = mode.floatingBars
-        let radius: CGFloat = floating ? 22 : (mode == .capcut ? 12 : 0)
+        let radius: CGFloat = floating ? 22 : (mode == .capcut ? 12 : (mode == .nodevideo ? 4 : 0))
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return PlayBar(state: state)
             .frame(height: mode.playBarHeight)
-            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .background(mode == .capcut ? Am.TopBar : mode.floatingBars ? Am.Panel : Am.TimelineBg, in: shape)
+            .clipShape(shape)
             .overlay {
-                if floating || mode == .capcut {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .strokeBorder(mode.accent.opacity(0.34), lineWidth: 0.9)
-                } else if mode == .nodevideo || mode == .aftereffects {
-                    VStack { Rectangle().fill(mode.accent.opacity(0.45)).frame(height: 1); Spacer() }
+                if floating {
+                    shape.strokeBorder(mode.accent.opacity(0.4), lineWidth: 1)
+                } else if mode == .capcut {
+                    shape.strokeBorder(Am.Line, lineWidth: 0.9)
+                } else if mode.sharpChrome {
+                    VStack { Rectangle().fill(mode.accent.opacity(0.5)).frame(height: 1); Spacer() }
                 }
             }
             .overlay(alignment: .bottom) {
                 LevelMeter(host: host).frame(height: 2.1).allowsHitTesting(false)
             }
-            .padding(.horizontal, floating ? 12 : (mode == .capcut ? 8 : 0))
+            .padding(.horizontal, floating ? 10 : (mode == .capcut ? 8 : 0))
             .padding(.vertical, mode == .capcut ? 4 : 0)
+            .padding(.top, mode == .blurrr ? 4 : 0)
             .padding(.bottom, floating ? 6 : 0)
-            .shadow(color: floating ? .black.opacity(0.35) : .clear, radius: floating ? 8 : 0, y: floating ? 2 : 0)
+            .shadow(color: floating ? .black.opacity(0.4) : .clear, radius: floating ? 10 : 0, y: floating ? 3 : 0)
             .tutorialGuard(any: true)
             .tutorialSpot("playbar")
     }
 
+    private func timelineHeaderStrip() -> some View {
+        HStack(spacing: 6) {
+            Rectangle().fill(mode.accent).frame(width: 3, height: 10)
+            Text(mode.panelLabel)
+                .font(.system(size: 9.5, weight: .bold))
+                .tracking(0.8)
+                .foregroundStyle(Am.OnDarkDim)
+            Spacer()
+            Text(mode.title.uppercased())
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(mode.accent)
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 20)
+        .background(Am.Panel)
+        .overlay(alignment: .bottom) { Rectangle().fill(Am.Line).frame(height: 0.8) }
+    }
+
     private func timelineDeck(wanted: CGFloat, lower: CGFloat, covered: CGFloat, beside: Bool, bottomInset: CGFloat) -> some View {
         let rounded = mode.roundedTimeline && !beside
-        return ScrollView(showsIndicators: false) {
-            ZStack {
-                Timeline(state: state, covered: LowerPanels.filled(state) ? covered : 0).unread(state.addOpen)
-                LowerPanels(state: state, library: host.library)
+        let topShape = UnevenRoundedRectangle(topLeadingRadius: rounded ? mode.timelineRadius : 0, topTrailingRadius: rounded ? mode.timelineRadius : 0, style: .continuous)
+        return VStack(spacing: 0) {
+            if mode.showPanelHeaderStrip && !beside {
+                timelineHeaderStrip()
             }
-            .frame(height: wanted).environment(\.isScrollEnabled, true)
+            ScrollView(showsIndicators: false) {
+                ZStack {
+                    Timeline(state: state, covered: LowerPanels.filled(state) ? covered : 0).unread(state.addOpen)
+                    LowerPanels(state: state, library: host.library)
+                }
+                .frame(height: wanted).environment(\.isScrollEnabled, true)
+            }
+            .defaultScrollAnchor(.bottom).scrollDisabled(lower >= wanted)
+            .frame(maxWidth: .infinity).frame(height: max(lower - (mode.showPanelHeaderStrip && !beside ? 20 : 0), 120))
         }
-        .defaultScrollAnchor(.bottom).scrollDisabled(lower >= wanted)
-        .frame(maxWidth: .infinity).frame(height: lower)
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: rounded ? 18 : 0, topTrailingRadius: rounded ? 18 : 0, style: .continuous))
+        .clipShape(topShape)
         .overlay(alignment: .top) {
             if rounded {
-                Capsule().fill(mode.accent.opacity(0.65)).frame(width: 38, height: 3).padding(.top, 5).allowsHitTesting(false)
-            } else if mode == .nodevideo || mode == .aftereffects {
+                Capsule().fill(mode.accent.opacity(mode == .blurrr ? 0.9 : 0.65)).frame(width: mode == .blurrr ? 46 : 36, height: 3.5).padding(.top, 5).allowsHitTesting(false)
+            } else if mode.sharpChrome && beside {
                 Rectangle().fill(mode.accent.opacity(0.45)).frame(height: 1).allowsHitTesting(false)
+            }
+        }
+        .overlay {
+            if rounded && mode == .blurrr {
+                topShape.strokeBorder(mode.accent.opacity(0.28), lineWidth: 1).allowsHitTesting(false)
             }
         }
         .background {
@@ -391,16 +649,6 @@ struct PhoneEditor: View {
                     }
                     timelineDeck(wanted: wanted, lower: lower, covered: covered, beside: beside, bottomInset: space.safeAreaInsets.bottom)
                 }
-            }
-        }
-        .overlay {
-            if layoutPickerOpen {
-                VeloFxLayoutPickerSheet(selected: $layoutRaw) {
-                    withAnimation(.easeOut(duration: 0.18)) {
-                        layoutPickerOpen = false
-                    }
-                }
-                .zIndex(10)
             }
         }
         .ignoresSafeArea(.keyboard, edges: naming || named ? .all : [])
@@ -526,8 +774,23 @@ struct AddButton: View {
     let state: EditorState
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 24 : mode.barRadius + 4, style: .continuous)
         Press(tr(R.add_layer), action: { animate { state.addOpen = true } }) {
-            Icon(ChromeIcons.shared.Plus, 24, Am.Accent).box(47).glass(Circle(), interactive: true).overlay { Circle().strokeBorder(Am.Accent, lineWidth: 1.8) }.box(73)
+            Group {
+                if mode == .blurrr || mode == .capcut {
+                    Icon(ChromeIcons.shared.Plus, 24, Am.OnAccent)
+                        .box(48)
+                        .background(Am.Accent, in: shape)
+                        .shadow(color: Am.Accent.opacity(0.38), radius: 10, y: 3)
+                } else {
+                    Icon(ChromeIcons.shared.Plus, 24, Am.Accent)
+                        .box(47)
+                        .glass(shape, interactive: true)
+                        .overlay { shape.strokeBorder(Am.Accent, lineWidth: mode.sharpChrome ? 1.4 : 1.8) }
+                }
+            }
+            .box(73)
         }
         .tutorialGuard()
     }

@@ -144,18 +144,22 @@ private struct LibraryCard<Facts: View>: View {
     @State private var shown: UIImage?
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         HStack(spacing: 0) {
             ZStack {
                 Canvas { c, size in checkerboard(&c, CGRect(origin: .zero, size: size), 5) }
                 if let shown { Image(uiImage: shown).resizable().scaledToFit() }
             }
             .overlay(alignment: .bottomLeading) {
-                if let time { label(time, 12, Am.OnNavy, .medium).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 4).background(Am.Navy, in: RoundedRectangle(cornerRadius: 5)).padding(4) }
+                if let time { label(time, 12, Am.OnAccent, .medium).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 5).background(Am.Accent, in: RoundedRectangle(cornerRadius: max(mode.barRadius / 3, 3))).padding(4) }
             }
-            .box(80).rounded(12).padding(8).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 8) { label(title, 17, Am.Navy, .bold).lineLimit(lines).multilineTextAlignment(.leading); facts() }.padding(.leading, 8).padding(.trailing, 48).wide(.leading)
+            .box(mode.prefersCompactCards ? 72 : 80).rounded(max(mode.cardRadius - 6, 4)).padding(mode.prefersCompactCards ? 6 : 8).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 8) { label(title, mode.prefersCompactCards ? 15.5 : 17, Am.Navy, .bold).lineLimit(lines).multilineTextAlignment(.leading); facts() }.padding(.leading, 8).padding(.trailing, 48).wide(.leading)
         }
-        .frame(minHeight: 96).background(Am.Card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .frame(minHeight: mode.prefersCompactCards ? 84 : 96)
+        .background(Am.Card, in: shape)
+        .overlay { if mode.cardBorderWidth > 0 { shape.strokeBorder(Am.HomeLine.opacity(mode.sharpChrome ? 0.95 : 0.6), lineWidth: mode.cardBorderWidth) } }
         .task(id: title + key) { shown = await picture() }
     }
 }

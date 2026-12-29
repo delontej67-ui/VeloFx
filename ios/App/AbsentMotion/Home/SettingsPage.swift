@@ -168,7 +168,8 @@ struct SettingsWideTile: View {
     let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         Press(tr(section.title), scale: 0.97, action: action) {
             HStack(spacing: 14) {
                 SettingsBadge(name: section.icon, tint: Color(section.tint), size: 40)
@@ -185,7 +186,7 @@ struct SettingsWideTile: View {
                 .padding(.trailing, 6).accessibilityHidden(true)
                 SettingsChevron()
             }
-            .padding(16).background(Am.Card, in: shape).overlay { shape.strokeBorder(Am.HomeLine.opacity(0.45), lineWidth: 1) }
+            .padding(16).background(Am.Card, in: shape).overlay { shape.strokeBorder(Am.HomeLine.opacity(mode.sharpChrome ? 0.9 : 0.55), lineWidth: max(mode.cardBorderWidth, 0.8)) }
         }
     }
 }
@@ -197,12 +198,14 @@ struct MainAppCard: View {
     private let notes = WhatsNewNotes.shared.currentName(context: Desk.shared.context) != nil
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         let version = IosPlatformKt.appVersion().trimmingCharacters(in: .whitespacesAndNewlines)
         VStack(spacing: 16) {
             HStack(spacing: 14) {
                 AppLogo(size: 56)
                 VStack(alignment: .leading, spacing: 0) {
-                    label("AbsentMotion", 19, Am.HomeInk, .semibold)
+                    label("VeloFx", 19, Am.HomeInk, .semibold)
                     if !version.isEmpty { label(tr(R.about_version, isolated(version, direction)), 14, Am.HomeDim) }
                 }
                 .wide(.leading)
@@ -212,7 +215,7 @@ struct MainAppCard: View {
                 if notes { CardButton(text: tr(R.settings_whats_new), primary: false, busy: false, action: whatsNew) }
             }
         }
-        .padding(16).background(Am.Card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(16).background(Am.Card, in: shape).overlay { if mode.cardBorderWidth > 0 { shape.strokeBorder(Am.HomeLine.opacity(0.65), lineWidth: mode.cardBorderWidth) } }
     }
 }
 
@@ -223,13 +226,15 @@ struct CardButton: View {
     let action: () -> Void
 
     var body: some View {
-        let ink = primary ? Am.OnNavy : Am.HomeInk
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 24 : mode.buttonRadius, style: .continuous)
+        let ink = primary ? Am.OnAccent : Am.HomeInk
         Press(text, scale: 0.97, action: action) {
             ZStack {
                 label(text, 15, ink, .semibold).multilineTextAlignment(.center).lineLimit(2).opacity(busy ? 0 : 1)
                 if busy { Spinner(size: 18, color: ink) }
             }
-            .padding(.horizontal, 10).padding(.vertical, 6).wide().frame(minHeight: 46).background(primary ? Am.Navy : Am.HomePanel, in: Capsule())
+            .padding(.horizontal, 10).padding(.vertical, 6).wide().frame(minHeight: 46).background(primary ? Am.Accent : Am.HomePanel, in: shape)
         }
     }
 }

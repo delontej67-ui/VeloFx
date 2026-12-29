@@ -107,14 +107,16 @@ private struct AddMoreTools: View {
     let action: () -> Void
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         Press(scale: 0.98, action: action) {
             HStack(spacing: 10) {
                 Icon(HomeIcons.shared.Plus, 22, Am.HomeAccent)
                 label(tr(R.tools_add_more), 17, Am.HomeAccent, .bold)
             }
             .padding(.horizontal, 16).padding(.vertical, 12).wide().frame(minHeight: 64)
-            .background(Am.HomeAccent.opacity(0.1), in: cardShape)
-            .overlay { cardShape.strokeBorder(Am.HomeAccent.opacity(0.55), lineWidth: 1.5) }
+            .background(Am.HomeAccent.opacity(0.1), in: shape)
+            .overlay { shape.strokeBorder(Am.HomeAccent.opacity(0.55), lineWidth: 1.5) }
         }
     }
 }
@@ -136,8 +138,11 @@ private struct AddToolsSheet: View {
 
     private func row(_ id: String) -> some View {
         let tool = ToolsTabKt.toolInfo(id: id)
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
+        let badge = RoundedRectangle(cornerRadius: mode.badgeRadius == 999 ? 22 : mode.badgeRadius, style: .continuous)
         return HStack(spacing: 0) {
-            Icon(tool.icon, 22, Am.OnNavy).box(44).background(Am.Navy, in: Circle())
+            Icon(tool.icon, 22, Am.OnAccent).box(44).background(Am.Accent, in: badge)
             VStack(alignment: .leading, spacing: 0) {
                 label(tr(tool.title), 17, Am.Navy, .bold)
                 label(tr(tool.about), 14, Am.HomeDim).lineSpacing(0.3)
@@ -146,7 +151,8 @@ private struct AddToolsSheet: View {
             BigButton(tr(R.community_add)) { var next = settings.toolsHidden; next.remove(id); settings.toolsHidden = next }
                 .fixedSize(horizontal: true, vertical: false).frame(minWidth: 72).padding(.leading, 10)
         }
-        .padding(14).background(Am.Card, in: cardShape)
+        .padding(14).background(Am.Card, in: shape)
+        .overlay { if mode.cardBorderWidth > 0 { shape.strokeBorder(Am.HomeLine.opacity(mode.sharpChrome ? 0.9 : 0.6), lineWidth: mode.cardBorderWidth) } }
     }
 }
 
@@ -163,18 +169,23 @@ private struct ToolCard: View {
     }
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
+        let badge = RoundedRectangle(cornerRadius: mode.badgeRadius == 999 ? 28 : mode.badgeRadius + 2, style: .continuous)
         Press(scale: 0.98, action: action) {
             HStack(spacing: 0) {
-                Icon(icon, 28, Am.OnNavy).box(56).background(Am.Navy, in: Circle()).opacity(addOn ? 0.45 : 1)
+                Icon(icon, mode.sharpChrome ? 24 : 28, Am.OnAccent).box(mode.prefersCompactCards ? 48 : 56).background(Am.Accent, in: badge).opacity(addOn ? 0.45 : 1)
                 VStack(alignment: .leading, spacing: 4) {
-                    label(title, 19, Am.Navy, .bold).opacity(addOn ? 0.45 : 1)
+                    label(title, mode.prefersCompactCards ? 17 : 19, Am.Navy, .bold).opacity(addOn ? 0.45 : 1)
                     label(about, 15, Am.HomeDim).lineSpacing(2.1).opacity(addOn ? 0 : 1).accessibilityHidden(addOn)
                         .overlay(alignment: .topLeading) { if addOn { label(missing, 15, Am.Accent, .bold).lineLimit(1) } }
                 }
                 .wide(.leading).padding(.leading, 16)
                 Icon(HomeIcons.shared.ChevronRight, 24, Am.HomeMid).opacity(addOn ? 0.45 : 1)
             }
-            .padding(16).wide().frame(minHeight: 104).background(Am.Card, in: cardShape)
+            .padding(mode.prefersCompactCards ? 12 : 16).wide().frame(minHeight: mode.prefersCompactCards ? 86 : 104)
+            .background(Am.Card, in: shape)
+            .overlay { if mode.cardBorderWidth > 0 { shape.strokeBorder(Am.HomeLine.opacity(mode.sharpChrome ? 0.95 : 0.6), lineWidth: mode.cardBorderWidth) } }
         }
     }
 }

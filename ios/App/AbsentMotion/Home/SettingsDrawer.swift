@@ -68,7 +68,7 @@ struct DrawerQuickItem: View {
             }
             .padding(.horizontal, 6)
         case "crash": LinkRow(tr(R.crash_logs)) { open(id) }
-        case "theme": card { ThemeRow(settings: settings, host: host) }
+        case "theme": card { VStack(spacing: 0) { WorkspaceLayoutRow(); PrefDivider(); ThemeRow(settings: settings, host: host) } }
         case "accent": card { AccentRow(settings: settings) }
         case "font": card { FontRow(settings: settings, host: host) }
         case "duration": card { DurationRow(settings: settings) }
@@ -87,7 +87,8 @@ struct DrawerQuickItem: View {
     }
 
     private func card<Inside: View>(@ViewBuilder _ inside: () -> Inside) -> some View {
-        inside().wide().background(Am.HomePanel, in: RoundedRectangle(cornerRadius: 7, style: .continuous)).padding(.horizontal, 6)
+        let mode = VeloFxLayoutStore.shared.current
+        return inside().wide().background(Am.HomePanel, in: RoundedRectangle(cornerRadius: min(mode.cardRadius, 12), style: .continuous)).padding(.horizontal, 6)
     }
 }
 
@@ -103,7 +104,7 @@ struct DrawerAppCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    label("AbsentMotion", 15, Am.HomeInk, .bold).lineLimit(1)
+                    label("VeloFx", 15, Am.HomeInk, .bold).lineLimit(1)
                     if !version.isEmpty { label(tr(R.about_version, isolated(version, direction)), 12, Am.HomeMid).lineLimit(1) }
                 }
                 .frame(maxWidth: 140, alignment: .leading).padding(.trailing, 8)

@@ -276,11 +276,12 @@ internal fun ToolsTab(modifier: Modifier, store: ProjectStore, settings: AppSett
             }
         }
     }
+    val heroRadius = app.absentmotion.ui.theme.LayoutStyle.cardRadiusDp.dp
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (PlatformFeatures.desktop) 28.dp else 16.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 18.dp)
-                .clip(RoundedCornerShape(22.dp)).background(Am.Card)
-                .border(1.dp, Am.HomeLine, RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(heroRadius)).background(Am.Card)
+                .border(1.dp, Am.HomeLine, RoundedCornerShape(heroRadius))
                 .padding(horizontal = 18.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -996,8 +997,7 @@ private fun SupportBlock(onWhy: (LinkSite, Int) -> Unit) {
 }
 
 internal fun folderOf(store: app.absentmotion.export.ExportStore, media: SavedMedia): String = store.location(when {
-    media.mime.startsWith("image/") -> Environment.DIRECTORY_PICTURES
-    media.mime.startsWith("audio/") -> Environment.DIRECTORY_MUSIC
+    media.mime.startsWith("image/") -> Environment.DIRECTORY_PICTURES    media.mime.startsWith("audio/") -> Environment.DIRECTORY_MUSIC
     else -> Environment.DIRECTORY_MOVIES
 } + "/" + AppFolder)
 

@@ -10,24 +10,41 @@ struct HomeBar: View {
     @State private var held = false
     @State private var width: CGFloat = 1
     @Environment(\.layoutDirection) private var direction
-    @AppStorage("velofx.editorLayout") private var layoutRaw: String = VeloFxLayout.velofx.rawValue
-    private var accentTint: Color { (VeloFxLayout(rawValue: layoutRaw) ?? .velofx).accent }
+    private var mode: VeloFxLayout { VeloFxLayoutStore.shared.current }
+    private var accentTint: Color { mode.accent }
+    private var flatBar: Bool { classic || mode.prefersFlatHomeBar }
     private let gap: CGFloat = 64
 
     var body: some View {
-        if classic {
+        let plusShape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 28 : max(mode.barRadius + 2, 6), style: .continuous)
+        if flatBar {
             ZStack(alignment: .top) {
                 tabs.frame(maxWidth: wide ? 600 : .infinity).padding(.top, 6).frame(maxWidth: .infinity)
-                    .background { Rectangle().fill(Am.Card).shadow(color: .black.opacity(0.22), radius: 7, y: 1).ignoresSafeArea() }
-                    .padding(.top, 16)
+                    .background {
+                        Rectangle().fill(Am.Card)
+                            .overlay(alignment: .top) { Rectangle().fill(mode.sharpChrome ? mode.accent.opacity(0.45) : Am.HomeLine).frame(height: 0.9) }
+                            .shadow(color: .black.opacity(mode.sharpChrome ? 0 : 0.25), radius: 7, y: 1)
+                            .ignoresSafeArea()
+                    }
+                    .padding(.top, mode.sharpChrome ? 12 : 16)
                 Press(tr(R.home_new_project), scale: 0.9, action: new) {
-                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: Circle()).shadow(color: accentTint.opacity(0.45), radius: 9, y: 4)
+                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(mode.sharpChrome ? 50 : 54).background(accentTint, in: plusShape).shadow(color: accentTint.opacity(mode.sharpChrome ? 0.25 : 0.45), radius: 9, y: 4)
                 }
             }
         } else {
+            let barShape = RoundedRectangle(cornerRadius: mode == .blurrr ? 26 : 31, style: .continuous)
             ZStack {
-                tabs.glass(Capsule())
-                Press(tr(R.home_new_project), scale: 0.9, action: new) { Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).glass(Circle(), tint: accentTint, interactive: true) }
+                tabs.glass(barShape)
+                    .overlay { if mode == .blurrr { barShape.strokeBorder(accentTint.opacity(0.28), lineWidth: 1) } }
+                Press(tr(R.home_new_project), scale: 0.9, action: new) {
+                    Group {
+                        if mode == .blurrr {
+                            Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: plusShape).shadow(color: accentTint.opacity(0.45), radius: 12, y: 3)
+                        } else {
+                            Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).glass(plusShape, tint: accentTint, interactive: true)
+                        }
+                    }
+                }
             }
             .frame(maxWidth: wide ? 600 : 460).padding(.horizontal, 14).padding(.bottom, 4)
         }
@@ -41,20 +58,23 @@ struct HomeBar: View {
             item(1, R.home_tab_templates, HomeIcons.shared.TemplatesTabOn, HomeIcons.shared.TemplatesTab)
             item(2, R.home_tab_tools, HomeIcons.shared.ToolsTabOn, HomeIcons.shared.ToolsTab)
         }
-        .frame(height: 62).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .frame(height: mode.sharpChrome ? 56 : 62).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .contentShape(Rectangle()).simultaneousGesture(slide)
     }
 
     private func item(_ i: Int, _ name: Int32, _ on: ImageVector, _ off: ImageVector) -> some View {
-        Press(scale: 0.92, action: { if page != i { Haptic.tick() }; go(i) }) {
+        let active = page == i
+        let tint = active && !flatBar ? Am.HomeAccent : active && mode.prefersFlatHomeBar ? Am.HomeAccent : Am.Navy
+        let indicator = RoundedRectangle(cornerRadius: mode.sharpChrome ? 6 : 24, style: .continuous)
+        return Press(scale: 0.92, action: { if page != i { Haptic.tick() }; go(i) }) {
             VStack(spacing: 3) {
-                Icon(page == i ? on : off, 24, Am.Navy)
-                label(tr(name), classic ? 12 : 10.5, Am.Navy, page == i && !classic ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.75)
+                Icon(active ? on : off, mode.sharpChrome ? 21 : 24, tint)
+                label(tr(name), flatBar ? 11 : 10.5, tint, active ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.75)
             }
             .padding(.horizontal, 2).fill()
-            .background { Capsule().fill(Am.Navy.opacity(page == i ? held ? 0.16 : classic ? 0 : 0.09 : 0)).padding(4) }
+            .background { indicator.fill((active ? Am.HomeAccent : Am.Navy).opacity(active ? (held ? 0.2 : flatBar ? 0.08 : 0.12) : 0)).padding(4) }
         }
-        .accessibilityLabel(tr(name)).accessibilityAddTraits(page == i ? .isSelected : [])
+        .accessibilityLabel(tr(name)).accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private var slide: some Gesture {

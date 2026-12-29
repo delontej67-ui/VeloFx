@@ -37,7 +37,7 @@ struct HomeScreen: View {
     private var screen: some View {
         ZStack {
             HomePicture(settings: app.settings)
-            if desk { deskPage } else { page.modifier(TopBarOver { top }).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: app.settings.classicBar ? 80 : 78) }.simultaneousGesture(pull) }
+            if desk { deskPage } else { page.modifier(TopBarOver { top }).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: app.settings.classicBar || VeloFxLayoutStore.shared.current.prefersFlatHomeBar ? 80 : 78) }.simultaneousGesture(pull) }
             VStack(spacing: 8) {
                 Pills(pills: host.pills)
                 if !desk && host.canMove && !picked.isEmpty { MovePill { host.asks.moving = picked }.transition(.move(edge: .bottom).combined(with: .opacity)) }
@@ -235,21 +235,27 @@ private struct HomeTop: View {
 
     var body: some View {
         let searching = search != nil
+        let mode = VeloFxLayoutStore.shared.current
+        let clusterShape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 22 : max(mode.barRadius, 4), style: .continuous)
         GlassGroup {
             HStack(spacing: 8) {
                 HStack(spacing: 0) {
                     icon(HomeIcons.shared.Menu, R.settings, menu)
                     if !searching { ChangelogButton(settings: app.settings).transition(.opacity) }
                 }
-                .glass(Capsule())
+                .glass(clusterShape)
+                .overlay { if mode.sharpChrome { clusterShape.strokeBorder(mode.accent.opacity(0.35), lineWidth: 0.8) } }
                 if let text = search { SearchField(Binding(get: { text }, set: { if search != nil { search = $0 } }), hint: tr(page == 1 ? R.home_search_templates_hint : R.home_search_hint), home: true, focusNow: true).transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing))) }
                 else { HomeTitle().wide().transition(.opacity).accessibilityAddTraits(.isHeader) }
                 HStack(spacing: 0) {
+                    if !searching { VeloFxLayoutBadgeButton(compact: true, tint: Am.HomeAccent).frame(width: 40, height: 44).transition(.opacity) }
                     if !searching { icon(ChromeIcons.shared.Gear, R.settings_advanced_open, settings).transition(.opacity) }
                     if page < 2 { icon(searching ? HomeIcons.shared.Close : TextIcons.shared.Search, searching ? R.home_close_search : R.home_search) { search = searching ? nil : "" } }
                     else if page == 2 { ToolsCustomizeButton(action: customize) }
                 }
-                .glass(Capsule()).padding(.trailing, page > 2 ? 44 : 0)
+                .glass(clusterShape)
+                .overlay { if mode.sharpChrome { clusterShape.strokeBorder(mode.accent.opacity(0.35), lineWidth: 0.8) } }
+                .padding(.trailing, page > 2 ? 44 : 0)
             }
         }
         .padding(.horizontal, 12).fill().animation(.fast, value: searching)
@@ -454,12 +460,16 @@ private struct ImportFace: View {
     let text: String
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         HStack(spacing: 8) {
-            Icon(icon, 22, Am.Navy)
+            Icon(icon, 22, mode.prefersCompactCards ? Am.HomeAccent : Am.Navy)
             label(text, 14, Am.Navy, .medium).lineSpacing(1.3).lineLimit(3).minimumScaleFactor(0.85).multilineTextAlignment(.leading).wide(.leading)
             Icon(HomeIcons.shared.ChevronRight, 18, Am.HomeMid)
         }
-        .padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity).background(Am.Card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: mode.prefersCompactCards ? 44 : 48, maxHeight: .infinity)
+        .background(Am.Card, in: shape)
+        .overlay { if mode.cardBorderWidth > 0 { shape.strokeBorder(Am.HomeLine.opacity(mode.sharpChrome ? 0.9 : 0.6), lineWidth: mode.cardBorderWidth) } }
     }
 }
 
@@ -505,23 +515,31 @@ private struct ProjectCard: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
+        let mode = VeloFxLayoutStore.shared.current
         let selected = host.chosen.contains(info.id), pinned = app.settings.pinned.contains(info.id)
-        let shape = RoundedRectangle(cornerRadius: app.settings.homeCards ? 16 : 18, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         let place = searching ? host.folders.of(info: info)?.name : nil
-        Group { if app.settings.homeCards { square(selected, pinned, place) } else { row(selected, pinned, place) } }
-        .background(Am.Card, in: shape).overlay { shape.strokeBorder(selected ? Am.Accent : .clear, lineWidth: 2) }.contentShape(shape)
+        Group { if app.settings.homeCards { square(selected, pinned, place, radius: mode.cardRadius) } else { row(selected, pinned, place, compact: mode.prefersCompactCards) } }
+        .background(Am.Card, in: shape)
+        .overlay {
+            shape.strokeBorder(
+                selected ? Am.Accent : (mode.cardBorderWidth > 0 ? Am.HomeLine.opacity(mode.sharpChrome ? 0.95 : 0.65) : .clear),
+                lineWidth: selected ? 2 : mode.cardBorderWidth
+            )
+        }
+        .contentShape(shape)
         .onTapGesture(perform: act)
         .onLongPressGesture(minimumDuration: 0.4) { Haptic.hold(); choose() }
         .animation(.fast, value: selected)
     }
 
-    private func row(_ selected: Bool, _ pinned: Bool, _ place: String?) -> some View {
+    private func row(_ selected: Bool, _ pinned: Bool, _ place: String?, compact: Bool) -> some View {
         HStack(spacing: 0) {
-            Thumbnail(host: host, info: info).padding(8)
-            VStack(alignment: .leading, spacing: 8) {
+            Thumbnail(host: host, info: info).padding(compact ? 6 : 8)
+            VStack(alignment: .leading, spacing: compact ? 5 : 8) {
                 HStack(spacing: 4) {
                     if pinned { Icon(HomeIcons.shared.Pin, 16, Am.Accent)}
-                    label(info.title, 17, Am.Navy, .bold).lineLimit(1)
+                    label(info.title, compact ? 15.5 : 17, Am.Navy, .bold).lineLimit(1)
                 }
                 if info.damaged { label(tr(R.damaged_restore_a_version), 13, Am.Accent).lineLimit(2).multilineTextAlignment(.leading) } else { facts }
                 if let place { FolderFact(text: place, color: Am.HomeAccent) }
@@ -529,10 +547,10 @@ private struct ProjectCard: View {
             .padding(.leading, 8).wide(.leading).modifier(spoken(selected, pinned, place))
             if host.chosen.isEmpty { more(pinned) } else { mark(selected) }
         }
-        .frame(minHeight: 96)
+        .frame(minHeight: compact ? 84 : 98)
     }
 
-    private func square(_ selected: Bool, _ pinned: Bool, _ place: String?) -> some View {
+    private func square(_ selected: Bool, _ pinned: Bool, _ place: String?, radius: CGFloat) -> some View {
         Color.clear.aspectRatio(1, contentMode: .fit)
             .overlay { ProjectPicture(host: host, info: info, whole: false).allowsHitTesting(false).accessibilityHidden(true) }
             .overlay(alignment: .bottom) {
@@ -551,7 +569,7 @@ private struct ProjectCard: View {
                 }
             }
             .overlay(alignment: .topTrailing) { if host.chosen.isEmpty { more(pinned, onPicture: true) } else { mark(selected, onPicture: true) } }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 
     private func spoken(_ selected: Bool, _ pinned: Bool, _ place: String?) -> Spoken { Spoken(value: voice(pinned, place), selected: selected, action: act) }
