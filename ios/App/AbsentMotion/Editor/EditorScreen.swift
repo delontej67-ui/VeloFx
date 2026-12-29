@@ -94,7 +94,8 @@ enum VeloFxLayout: String, CaseIterable, Identifiable {
 
     var topBarHeight: CGFloat {
         switch self {
-        case .velofx, .blurrr: return 44
+        case .velofx: return 44
+        case .blurrr: return 40
         case .capcut: return 40
         case .nodevideo, .aftereffects: return 36
         case .motion: return 42
@@ -103,7 +104,8 @@ enum VeloFxLayout: String, CaseIterable, Identifiable {
 
     var playBarHeight: CGFloat {
         switch self {
-        case .velofx, .blurrr: return 44
+        case .velofx: return 44
+        case .blurrr: return 42
         case .capcut: return 48
         case .nodevideo, .aftereffects: return 38
         case .motion: return 46
@@ -111,7 +113,7 @@ enum VeloFxLayout: String, CaseIterable, Identifiable {
     }
 
     var floatingBars: Bool { self == .velofx || self == .blurrr }
-    var bottomPlayBar: Bool { self == .capcut || self == .aftereffects }
+    var bottomPlayBar: Bool { self == .blurrr || self == .capcut || self == .aftereffects }
     var roundedTimeline: Bool { self == .velofx || self == .blurrr || self == .capcut }
     var framedStage: Bool { self == .velofx || self == .blurrr || self == .nodevideo }
     var extraTimeline: CGFloat {
