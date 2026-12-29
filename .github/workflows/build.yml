@@ -37,6 +37,7 @@ jobs:
             git -C "$SKIA" checkout -q FETCH_HEAD
           fi
           python3 "$PWD/tools/skia_sync.py" "$SKIA"
+          python3 "$SKIA/bin/fetch-gn"
           for p in "$PWD"/tools/skia-patches/*.patch; do
             git -C "$SKIA" apply "$p" || true
           done
