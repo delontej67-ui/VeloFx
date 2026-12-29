@@ -42,7 +42,17 @@ jobs:
             git -C "$SKIA" apply "$p" || true
           done
 
+      - name: Restore built Skia
+        id: skia
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            third_party/skia/out/ios-arm64/*.a
+            third_party/skia/out/ios-arm64/obj/src/pathops
+          key: skia-ios-95ee33d-freetype-v1-${{ hashFiles('tools/skia-patches/*.patch') }}
+
       - name: Build Skia static libraries for iOS arm64
+        if: steps.skia.outputs.cache-hit != 'true'
         run: |
           SKIA="$PWD/third_party/skia"
           OUT="$SKIA/out/ios-arm64"
@@ -76,6 +86,8 @@ jobs:
             skia_enable_skparagraph = true
             skia_use_system_expat = false
             skia_use_system_freetype2 = false
+            skia_use_freetype = true
+            skia_enable_fontmgr_android = false
             skia_use_system_harfbuzz = false
             skia_use_system_icu = false
             skia_use_system_libjpeg_turbo = false
@@ -90,7 +102,16 @@ jobs:
             libskia.a libskshaper.a libskparagraph.a libskunicode_icu.a \
             libskunicode_core.a pathops libskcms.a libharfbuzz.a \
             libicu.a libpng.a libjpeg.a libwebp.a libwuffs.a \
-            libzlib.a libexpat.a
+            libzlib.a libexpat.a libfreetype2.a
+
+      - name: Save built Skia
+        if: steps.skia.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            third_party/skia/out/ios-arm64/*.a
+            third_party/skia/out/ios-arm64/obj/src/pathops
+          key: ${{ steps.skia.outputs.cache-primary-key }}
 
       - name: Build unsigned VeloFx iOS app & IPA
         env:
