@@ -10,6 +10,8 @@ struct HomeBar: View {
     @State private var held = false
     @State private var width: CGFloat = 1
     @Environment(\.layoutDirection) private var direction
+    @AppStorage("velofx.editorLayout") private var layoutRaw: String = VeloFxLayout.velofx.rawValue
+    private var accentTint: Color { (VeloFxLayout(rawValue: layoutRaw) ?? .velofx).accent }
     private let gap: CGFloat = 64
 
     var body: some View {
@@ -19,13 +21,13 @@ struct HomeBar: View {
                     .background { Rectangle().fill(Am.Card).shadow(color: .black.opacity(0.22), radius: 7, y: 1).ignoresSafeArea() }
                     .padding(.top, 16)
                 Press(tr(R.home_new_project), scale: 0.9, action: new) {
-                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(Am.Accent, in: Circle()).shadow(color: Am.Accent.opacity(0.45), radius: 9, y: 4)
+                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: Circle()).shadow(color: accentTint.opacity(0.45), radius: 9, y: 4)
                 }
             }
         } else {
             ZStack {
                 tabs.glass(Capsule())
-                Press(tr(R.home_new_project), scale: 0.9, action: new) { Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).glass(Circle(), tint: Am.Accent, interactive: true) }
+                Press(tr(R.home_new_project), scale: 0.9, action: new) { Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).glass(Circle(), tint: accentTint, interactive: true) }
             }
             .frame(maxWidth: wide ? 600 : 460).padding(.horizontal, 14).padding(.bottom, 4)
         }
