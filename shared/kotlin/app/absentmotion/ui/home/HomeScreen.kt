@@ -462,52 +462,77 @@ private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, 
         if (wasSearching && !searching) focus.clearFocus()
         wasSearching = searching
     }
-    val fade = remember { tween<Float>(SearchAnimMs, easing = FastOutSlowInEasing) }
-    val size = remember { tween<IntSize>(SearchAnimMs, easing = FastOutSlowInEasing) }
-    Box(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 12.dp, vertical = 8.dp).clip(RoundedCornerShape(20.dp)).background(Am.Card).border(1.dp, Am.HomeLine, RoundedCornerShape(20.dp))) {
-        Box(Modifier.align(Alignment.CenterStart).size(50.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
-            Icon(HomeIcons.Menu, stringResource(R.string.settings), Modifier.size(24.dp), tint = Am.Navy)
-            HoldName(stringResource(R.string.settings))
-        }
-        AnimatedVisibility(
-            !searching,
-            Modifier.align(Alignment.CenterStart).padding(start = 50.dp),
-            enter = fadeIn(fade),
-            exit = fadeOut(fade),
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().height(54.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            ChangelogButton(settings)
-        }
-        AnimatedVisibility(
-            !searching,
-            Modifier.align(Alignment.Center),
-            enter = fadeIn(fade),
-            exit = fadeOut(fade),
-        ) {
-            HomeTitle()
-        }
-        AnimatedVisibility(
-            !searching,
-            Modifier.align(Alignment.CenterEnd).padding(end = 50.dp),
-            enter = fadeIn(fade),
-            exit = fadeOut(fade),
-        ) {
-            Box(Modifier.size(50.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
-                Icon(app.absentmotion.ui.editor.ChromeIcons.Gear, stringResource(R.string.settings_advanced_open), Modifier.size(24.dp), tint = Am.Navy)
+            Box(
+                Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Am.Card)
+                    .border(1.dp, Am.HomeLine, RoundedCornerShape(15.dp)).clickable(onClick = onMenu),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(HomeIcons.Menu, stringResource(R.string.settings), Modifier.size(22.dp), tint = Am.Navy)
+                HoldName(stringResource(R.string.settings))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                Text("VELOfx", color = Am.Navy, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp, maxLines = 1)
+                Text(
+                    when (page) {
+                        1 -> stringResource(R.string.home_tab_templates)
+                        2 -> stringResource(R.string.home_tab_tools)
+                        3 -> stringResource(R.string.home_tab_community)
+                        else -> stringResource(R.string.home_tab_projects)
+                    },
+                    color = Am.HomeDim, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+                )
+            }
+            if (page == 2) ToolsCustomizeButton(onCustomizeTools)
+            else SearchButton(search, onSearch, Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Am.Card))
+            Box(
+                Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Am.Card)
+                    .border(1.dp, Am.HomeLine, RoundedCornerShape(15.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSettings),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(app.absentmotion.ui.editor.ChromeIcons.Gear, stringResource(R.string.settings_advanced_open), Modifier.size(21.dp), tint = Am.Navy)
                 HoldName(stringResource(R.string.settings_advanced_open))
             }
         }
-        Box(Modifier.matchParentSize().padding(horizontal = 56.dp), contentAlignment = Alignment.CenterEnd) {
-            AnimatedVisibility(
-                searching,
-                enter = expandHorizontally(size, expandFrom = Alignment.End) + fadeIn(fade),
-                exit = shrinkHorizontally(size, shrinkTowards = Alignment.End) + fadeOut(fade),
+        if (searching) {
+            HomeSearchField(shownText, page == 1, { if (searching) onSearch(it) }, Modifier.fillMaxWidth(), autoFocus = true)
+        } else if (page == 0) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Am.Card)
+                    .border(1.dp, Am.HomeLine.copy(alpha = 0.75f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val ready = transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
-                HomeSearchField(shownText, page == 1, { if (searching) onSearch(it) }, Modifier.fillMaxWidth(), autoFocus = ready)
+                Icon(HomeIcons.ProjectsTab, null, Modifier.size(18.dp), tint = Am.HomeAccent)
+                Spacer(Modifier.width(9.dp))
+                Text("Your creative workspace", color = Am.HomeInk, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                ChangelogButton(settings)
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Am.Card)
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    when (page) {
+                        1 -> "Start from a saved design"
+                        2 -> "Everything you need to create"
+                        else -> "Explore the community"
+                    },
+                    color = Am.HomeMid, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                )
             }
         }
-        if (page < 2) SearchButton(search, onSearch, Modifier.align(Alignment.CenterEnd))
-        else if (page == 2) ToolsCustomizeButton(onCustomizeTools, Modifier.align(Alignment.CenterEnd))
     }
 }
 
