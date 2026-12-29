@@ -464,7 +464,7 @@ private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, 
     }
     val fade = remember { tween<Float>(SearchAnimMs, easing = FastOutSlowInEasing) }
     val size = remember { tween<IntSize>(SearchAnimMs, easing = FastOutSlowInEasing) }
-    Box(Modifier.fillMaxWidth().height(57.dp)) {
+    Box(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 12.dp, vertical = 8.dp).clip(RoundedCornerShape(20.dp)).background(Am.Card).border(1.dp, Am.HomeLine, RoundedCornerShape(20.dp))) {
         Box(Modifier.align(Alignment.CenterStart).size(50.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
             Icon(HomeIcons.Menu, stringResource(R.string.settings), Modifier.size(24.dp), tint = Am.Navy)
             HoldName(stringResource(R.string.settings))
@@ -1253,7 +1253,7 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
     val go by androidx.compose.runtime.rememberUpdatedState(onPage)
     val buzz by androidx.compose.runtime.rememberUpdatedState(vibrate)
     Box(modifier.fillMaxWidth().height(BarHeight + PlusOverhang + navInset)) {
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BarHeight + navInset).shadow(8.dp).background(Am.Card))
+        Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp).fillMaxWidth().height(BarHeight + navInset - 8.dp).shadow(16.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(Am.Card).border(1.dp, Am.HomeLine, RoundedCornerShape(26.dp)))
         Row(
             Modifier.align(Alignment.BottomCenter).then(if (wide) Modifier.widthIn(max = 600.dp) else Modifier).fillMaxWidth().height(BarHeight + navInset)
                 .pointerInput(rtl, gap, tools) {
