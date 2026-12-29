@@ -277,12 +277,24 @@ internal fun ToolsTab(modifier: Modifier, store: ProjectStore, settings: AppSett
         }
     }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (PlatformFeatures.desktop) 28.dp else 16.dp)) {
-        if (PlatformFeatures.desktop) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                ToolsCustomizeButton({ onCustomizing(true) })
+        Row(
+            Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 18.dp)
+                .clip(RoundedCornerShape(22.dp)).background(Am.Card)
+                .border(1.dp, Am.HomeLine, RoundedCornerShape(22.dp))
+                .padding(horizontal = 18.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("CREATIVE TOOLKIT", color = Am.HomeAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(5.dp))
+                Text("Make something great.", color = Am.HomeInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("Quick actions for your next project", color = Am.HomeDim, fontSize = 12.sp)
             }
-        } else {
-            Spacer(Modifier.height(24.dp))
+            if (PlatformFeatures.desktop) ToolsCustomizeButton({ onCustomizing(true) })
+            else Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Am.HomePanel),
+                contentAlignment = Alignment.Center,
+            ) { Icon(HomeIcons.ToolsTabOn, null, tint = Am.HomeAccent, modifier = Modifier.size(22.dp)) }
         }
         if (PlatformFeatures.desktop || LocalWide.current || app.absentmotion.ui.editor.LocalTablet.current) ToolGrid(order, cardFor)
         else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
