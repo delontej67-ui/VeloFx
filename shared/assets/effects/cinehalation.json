@@ -1,0 +1,63 @@
+{
+ "id": "cinehalation",
+ "name": "Cine Halation",
+ "category": "color",
+ "since": "6.1.1",
+ "description": "Soft analog film halation glow around bright edges and highlights, giving edits a warm cinematic sheen.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.58,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.02,
+   "max": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Spread",
+   "type": "float",
+   "default": 22,
+   "min": 0,
+   "max": 160,
+   "step": 0.5
+  },
+  {
+   "id": "color",
+   "label": "Halation Tint",
+   "type": "color",
+   "default": "#FF4D2A"
+  },
+  {
+   "id": "blend",
+   "label": "Core Mix",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform shader blurred;\nuniform float2 size;\nuniform float time;\nuniform float strength;\nuniform float threshold;\nuniform float softness;\nuniform float blur;\nlayout(color) uniform half4 color;\nuniform float blend;\nhalf4 main(float2 xy) {\n    half4 c = image.eval(xy);\n    half4 b = blurred.eval(xy);\n    float ba = max(float(b.a), 0.0001);\n    float luma = dot(float3(b.rgb), float3(0.2126, 0.7152, 0.0722)) / ba;\n    float mask = smoothstep(threshold - softness, threshold + softness, luma);\n    float3 haloTint = mix(float3(color.rgb), float3(1.0), blend);\n    half3 glow = half3(float3(b.rgb) * haloTint * (mask * strength) * float(color.a));\n    half3 outRgb = c.rgb + glow * (1.0 - c.rgb * 0.45);\n    half a = max(c.a, half(clamp(max(max(glow.r, glow.g), glow.b), 0.0, 1.0)));\n    return half4(min(outRgb, half3(a)), a);\n}\n"
+}
