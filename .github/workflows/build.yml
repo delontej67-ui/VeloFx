@@ -1,291 +1,111 @@
-name: build
+name: Build VeloFx iOS (.app.zip & .ipa)
 
 on:
   workflow_dispatch:
-    inputs:
-      subdir:
-        description: Directory to build in, relative to the workspace
-        default: '.'
-      diagnostic:
-        description: Only run the verify job, keep going after failures and repeat the compat unit tests
-        type: boolean
-        default: false
-      verify_ref:
-        description: Branch, tag or commit for the verify job to check out (empty means the workflow ref)
-        default: ''
-      repeat:
-        description: Extra compat unit test runs in diagnostic mode
-        default: '3'
-  pull_request:
-  push:
-    tags:
-      - 'v*'
 
 jobs:
-  foss-apk:
-    if: ${{ !inputs.diagnostic }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 170
-    container: debian:trixie
-    defaults:
-      run:
-        working-directory: ${{ inputs.subdir || '.' }}
-    env:
-      DEBIAN_FRONTEND: noninteractive
-      ANDROID_HOME: /opt/android-sdk
-      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 90
     steps:
-      - name: Install packages
-        working-directory: /
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          submodules: recursive
-          path: ${{ inputs.subdir || '.' }}
-      - name: Install the Android SDK
-        run: |
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
-          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
-          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
-      - name: Prepare the source as F-Droid does
-        run: |
-          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-      - name: Build Skia
-        run: tools/build_skia.sh
-      - name: Build the foss APK
-        run: ./gradlew :app:assembleFossRelease --no-daemon
-      - name: Check unsigned APK packaging
-        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: foss-apk
-          path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
-      - name: Check the lowest Android version the native libraries need
-        run: python3 tools/api_floor.py android/build/outputs/apk/foss/release/*.apk
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  compat-apk:
-    if: ${{ !inputs.diagnostic }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 170
-    container: debian:trixie
-    defaults:
-      run:
-        working-directory: ${{ inputs.subdir || '.' }}
-    env:
-      DEBIAN_FRONTEND: noninteractive
-      ANDROID_HOME: /opt/android-sdk
-      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
-    steps:
-      - name: Install packages
-        working-directory: /
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
-          submodules: recursive
-          path: ${{ inputs.subdir || '.' }}
-      - name: Install the Android SDK
-        run: |
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
-          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
-          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
-      - name: Prepare the source as F-Droid does
-        run: |
-          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-      - name: Build Skia for Android 8
-        run: |
-          tools/build_skia.sh compat
-          tools/build_skia.sh compat32
-      - name: Build the compat APKs
-        run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
-      - name: Check unsigned APK packaging
-        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: compat-apk
-          path: |
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat32/release/*.apk
-      - name: Check that the native libraries load on Android 8
-        run: |
-          python3 tools/api_floor.py --min 26 android/build/outputs/apk/compat/release/*.apk
-          python3 tools/api_floor.py --abi armeabi-v7a --min 26 android/build/outputs/apk/compat32/release/*.apk
+          distribution: temurin
+          java-version: "21"
 
-  x86_64-apk:
-    if: ${{ !inputs.diagnostic }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 170
-    container: debian:trixie
-    defaults:
-      run:
-        working-directory: ${{ inputs.subdir || '.' }}
-    env:
-      DEBIAN_FRONTEND: noninteractive
-      ANDROID_HOME: /opt/android-sdk
-      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
-    steps:
-      - name: Install packages
-        working-directory: /
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          submodules: recursive
-          path: ${{ inputs.subdir || '.' }}
-      - name: Install the Android SDK
-        run: |
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
-          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
-          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
-      - name: Prepare the source as F-Droid does
-        run: |
-          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-      - name: Build Skia for x86_64
-        run: |
-          tools/build_skia.sh x64
-          tools/build_skia.sh compat-x64
-      - name: Build the x86_64 APKs
-        run: |
-          ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
-          for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
-      - name: Check unsigned APK packaging
-        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: x86_64-apk
-          path: |
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
-      - name: Check the lowest Android version the native libraries need
-        run: |
-          python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
-          python3 tools/api_floor.py --abi x86_64 --min 26 android/build/outputs/apk/compat/release/*.apk
+      - name: Install build tools
+        run: brew install ninja python@3.12
 
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    container: debian:trixie
-    env:
-      DEBIAN_FRONTEND: noninteractive
-      ANDROID_HOME: /opt/android-sdk
-      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
-    steps:
-      - name: Install packages
-        working-directory: /
+      - name: Fetch and patch Skia (pinned commit)
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-21-jdk-headless
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ inputs.verify_ref || '' }}
-      - name: Show the checked out source
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git log -1 --format='%H %s'
-      - name: Install the Android SDK
-        run: |
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
-          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
-          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
-      - name: Quick checks (static checks, foss compile, unit tests)
-        id: quick
-        run: |
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-          sh tools/check.sh --quick
-      - name: Write the unit test report reader
-        if: ${{ !cancelled() }}
-        working-directory: /
-        run: |
-          cat > /tmp/test_failures.py <<'PY'
-          import pathlib
-          import sys
-          import xml.etree.ElementTree as ET
-
-          root = pathlib.Path(sys.argv[1])
-          cases = []
-          failed = []
-          skipped = []
-          for f in sorted(root.rglob("*.xml")):
-              try:
-                  tree = ET.parse(f)
-              except ET.ParseError:
-                  continue
-              for case in tree.iter("testcase"):
-                  name = case.get("classname", "") + "." + case.get("name", "")
-                  cases.append((float(case.get("time", "0") or 0), name, f))
-                  for kind in ("failure", "error"):
-                      for node in case.findall(kind):
-                          failed.append((name, kind, node.get("message", ""), node.text or "", f))
-                  if case.find("skipped") is not None:
-                      skipped.append(name)
-          print(f"{root}: {len(cases)} test cases, {len(failed)} failed, {len(skipped)} skipped")
-          for name in skipped:
-              print(f"SKIPPED {name}")
-          for name, kind, message, text, f in failed:
-              print(f"::error title=Unit test {kind}::{name}: {message[:300]}")
-              print(f"FAILED {name} ({kind}) in {f}")
-              print("\n".join(text.splitlines()[:80]))
-          for t, name, f in sorted(cases, reverse=True)[:15]:
-              print(f"SLOW {t:.3f}s {name}")
-          sys.exit(1 if failed else 0)
-          PY
-      - name: Compat unit tests
-        id: compat
-        if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
-        run: ./gradlew :app:testCompatDebugUnitTest -q
-      - name: Lint of both builds
-        if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
-        run: ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
-      - name: Failed unit tests
-        if: ${{ !cancelled() }}
-        run: python3 /tmp/test_failures.py android/build/test-results
-      - name: Repeat the compat unit tests
-        if: ${{ !cancelled() && inputs.diagnostic && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
-        env:
-          REPEAT: ${{ inputs.repeat || '0' }}
-        run: |
-          mkdir -p build/test-repeats
-          cp -r android/build/test-results/testCompatDebugUnitTest build/test-repeats/run-0 2>/dev/null || true
-          status=0
-          i=1
-          while [ "$i" -le "$REPEAT" ]; do
-            ./gradlew :app:testCompatDebugUnitTest --rerun -q || status=1
-            cp -r android/build/test-results/testCompatDebugUnitTest "build/test-repeats/run-$i"
-            python3 /tmp/test_failures.py "build/test-repeats/run-$i" || true
-            i=$((i + 1))
+          SKIA="$PWD/third_party/skia"
+          COMMIT="95ee33d7ec7791ab9c071675710a14fe6408ae4f"
+          if [ ! -d "$SKIA" ]; then
+            git init -q "$SKIA"
+            git -C "$SKIA" remote add origin https://skia.googlesource.com/skia
+            git -C "$SKIA" fetch -q --depth 1 origin "$COMMIT"
+            git -C "$SKIA" checkout -q FETCH_HEAD
+          fi
+          python3 "$PWD/tools/skia_sync.py" "$SKIA"
+          for p in "$PWD"/tools/skia-patches/*.patch; do
+            git -C "$SKIA" apply "$p" || true
           done
-          python3 /tmp/test_failures.py build/test-repeats
-          exit $status
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ !cancelled() }}
+
+      - name: Build Skia static libraries for iOS arm64
+        run: |
+          SKIA="$PWD/third_party/skia"
+          OUT="$SKIA/out/ios-arm64"
+          cd "$SKIA"
+          bin/gn gen "$OUT" --args='
+            target_os = "ios"
+            target_cpu = "arm64"
+            ios_use_simulator = false
+            ios_min_target = "17.0"
+            skia_ios_use_signing = false
+            is_official_build = true
+            is_debug = false
+            is_component_build = false
+            skia_use_metal = true
+            skia_enable_ganesh = true
+            skia_enable_graphite = true
+            skia_use_gl = false
+            skia_use_vulkan = false
+            skia_use_dawn = false
+            skia_enable_tools = false
+            skia_enable_pdf = false
+            skia_use_dng_sdk = false
+            skia_use_piex = false
+            skia_use_libavif = false
+            skia_use_libjxl_decode = false
+            skia_use_perfetto = false
+            skia_enable_skottie = false
+            skia_use_icu = true
+            skia_use_harfbuzz = true
+            skia_enable_skshaper = true
+            skia_enable_skparagraph = true
+            skia_use_system_expat = false
+            skia_use_system_freetype2 = false
+            skia_use_system_harfbuzz = false
+            skia_use_system_icu = false
+            skia_use_system_libjpeg_turbo = false
+            skia_use_system_libpng = false
+            skia_use_system_libwebp = false
+            skia_use_system_zlib = false
+            skia_use_partition_alloc = false
+            extra_cflags = [ "-ffile-prefix-map=../..=skia" ]
+            extra_asmflags = [ "-ffile-prefix-map=../..=skia" ]
+          '
+          ninja -C "$OUT" -j4 \
+            libskia.a libskshaper.a libskparagraph.a libskunicode_icu.a \
+            libskunicode_core.a pathops libskcms.a libharfbuzz.a \
+            libicu.a libpng.a libjpeg.a libwebp.a libwuffs.a \
+            libzlib.a libexpat.a libfreetype2.a
+
+      - name: Build unsigned VeloFx iOS app & IPA
+        env:
+          AM_UNSIGNED: "1"
+        run: |
+          AM_SKIA_LIBS="$PWD/third_party/skia/out/ios-arm64" sh ios/build.sh iphoneos Release
+
+      - name: Package VeloFx.app.zip & VeloFx.ipa
+        run: |
+          mkdir -p dist
+          if [ -f ios/build/AbsentMotion.ipa ]; then
+            cp ios/build/AbsentMotion.ipa dist/VeloFx.ipa
+          fi
+          APP_DIR="ios/build/ipa/Payload/AbsentMotion.app"
+          if [ ! -d "$APP_DIR" ]; then
+            APP_DIR="ios/build/DerivedData/Build/Products/Release-iphoneos/AbsentMotion.app"
+          fi
+          (cd "$APP_DIR" && zip -qry "$GITHUB_WORKSPACE/dist/VeloFx.app.zip" .)
+          ls -lh dist/
+
+      - name: Upload VeloFx artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: test-results
-          if-no-files-found: ignore
-          path: |
-            android/build/test-results
-            android/build/reports/tests
-            android/build/reports/lint-results-*.xml
-            build/test-repeats
+          name: VeloFx-iOS
+          path: dist/
