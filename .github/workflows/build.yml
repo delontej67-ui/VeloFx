@@ -5,20 +5,26 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      # FFamp's relative URL points to a repo this account doesn't have, so use the original
+      - name: Fetch submodules
+        run: |
+          git config submodule.third_party/FFamp.url https://github.com/Comett1225/FFamp.git
+          git submodule update --init --depth 1
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Install build tools
-        run: brew install ninja python@3.12
+        run: command -v ninja || brew install ninja
 
       - name: Fetch and patch Skia (pinned commit)
         run: |
@@ -105,7 +111,7 @@ jobs:
           ls -lh dist/
 
       - name: Upload VeloFx artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: VeloFx-iOS
           path: dist/
