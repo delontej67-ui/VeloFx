@@ -8,10 +8,15 @@ struct SettingsDrawer: View {
     @State private var open: String?
     @State private var links = ReportLinks.companion.stored(context: Desk.shared.context)
 
+    @State private var layoutPicker = false
+    @AppStorage("velofx.editorLayout") private var layoutRaw: String = VeloFxLayout.velofx.rawValue
+    private var currentLayout: VeloFxLayout { VeloFxLayout.current(layoutRaw) }
+
     var body: some View {
         Hosted(make: { SettingsHost(settings: settings) }, stop: { $0.stop() }) { host in column(host) }
             .background { UnevenRoundedRectangle(bottomTrailingRadius: 44, topTrailingRadius: 44, style: .continuous).fill(Am.Card).ignoresSafeArea() }
             .modifier(FreshLinks(links: $links))
+            .layer(layoutPicker) { VeloFxLayoutPickerSheet(selected: $layoutRaw) { layoutPicker = false } }
             .layer(open == "language") { LanguageDialog { open = nil } }
             .layer(open == "help") { HelpScreen(page: "index.html") { open = nil } }
             .layer(open == "shortcuts") { HelpScreen(page: "keyboard-shortcuts.html") { open = nil } }
@@ -26,6 +31,30 @@ struct SettingsDrawer: View {
             ScrollView {
                 VStack(spacing: 0) {
                     label(tr(R.settings), 18, Am.HomeInk, .bold).wide(.leading).padding(.leading, 11).frame(minHeight: 50).accessibilityAddTraits(.isHeader)
+                    Press("Change editor layout", scale: 0.98, action: { layoutPicker = true }) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "rectangle.3.group")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(currentLayout.accent)
+                            VStack(alignment: .leading, spacing: 1) {
+                                label("Editor Layout", 13.5, Am.HomeInk, .semibold)
+                                label(currentLayout.title, 11.5, Am.HomeDim)
+                            }
+                            .wide(.leading)
+                            Text(currentLayout.badge)
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(currentLayout.accent)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(currentLayout.accent.opacity(0.14), in: Capsule())
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(Am.HomePanel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(currentLayout.accent.opacity(0.28), lineWidth: 0.8) }
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.bottom, 10)
                     ForEach(Array(ids.enumerated()), id: \.element) { i, id in
                         if SettingsDrawerKt.quickGap(last: i > 0 ? ids[i - 1] : nil, id: id) { Color.clear.frame(height: 10) }
                         DrawerQuickItem(id: id, settings: settings, host: host, links: links, advanced: advanced) { open = $0 }
@@ -103,7 +132,7 @@ struct DrawerAppCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    label("AbsentMotion", 15, Am.HomeInk, .bold).lineLimit(1)
+                    label("VeloFx", 15, Am.HomeInk, .bold).lineLimit(1)
                     if !version.isEmpty { label(tr(R.about_version, isolated(version, direction)), 12, Am.HomeMid).lineLimit(1) }
                 }
                 .frame(maxWidth: 140, alignment: .leading).padding(.trailing, 8)

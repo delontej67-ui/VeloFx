@@ -11,25 +11,35 @@ struct HomeBar: View {
     @State private var width: CGFloat = 1
     @Environment(\.layoutDirection) private var direction
     @AppStorage("velofx.editorLayout") private var layoutRaw: String = VeloFxLayout.velofx.rawValue
-    private var accentTint: Color { (VeloFxLayout(rawValue: layoutRaw) ?? .velofx).accent }
-    private let gap: CGFloat = 64
+    private var accentTint: Color { VeloFxLayout.current(layoutRaw).accent }
+    private let gap: CGFloat = 68
 
     var body: some View {
         if classic {
             ZStack(alignment: .top) {
                 tabs.frame(maxWidth: wide ? 600 : .infinity).padding(.top, 6).frame(maxWidth: .infinity)
-                    .background { Rectangle().fill(Am.Card).shadow(color: .black.opacity(0.22), radius: 7, y: 1).ignoresSafeArea() }
+                    .background { Rectangle().fill(Am.Card).shadow(color: .black.opacity(0.24), radius: 8, y: 1).ignoresSafeArea() }
                     .padding(.top, 16)
                 Press(tr(R.home_new_project), scale: 0.9, action: new) {
-                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: Circle()).shadow(color: accentTint.opacity(0.45), radius: 9, y: 4)
+                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: Circle()).shadow(color: accentTint.opacity(0.45), radius: 10, y: 4)
                 }
             }
         } else {
             ZStack {
-                tabs.glass(Capsule())
-                Press(tr(R.home_new_project), scale: 0.9, action: new) { Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).glass(Circle(), tint: accentTint, interactive: true) }
+                tabs
+                    .padding(.horizontal, 6)
+                    .background(Am.Card.opacity(0.92), in: Capsule())
+                    .overlay { Capsule().strokeBorder(Am.HomeLine.opacity(0.75), lineWidth: 1) }
+                    .shadow(color: .black.opacity(0.32), radius: 14, y: 6)
+                Press(tr(R.home_new_project), scale: 0.9, action: new) {
+                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent)
+                        .box(56)
+                        .background(accentTint, in: Circle())
+                        .overlay { Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 1) }
+                        .shadow(color: accentTint.opacity(0.45), radius: 10, y: 3)
+                }
             }
-            .frame(maxWidth: wide ? 600 : 460).padding(.horizontal, 14).padding(.bottom, 4)
+            .frame(maxWidth: wide ? 600 : 460).padding(.horizontal, 14).padding(.bottom, 6)
         }
     }
 
@@ -46,15 +56,20 @@ struct HomeBar: View {
     }
 
     private func item(_ i: Int, _ name: Int32, _ on: ImageVector, _ off: ImageVector) -> some View {
-        Press(scale: 0.92, action: { if page != i { Haptic.tick() }; go(i) }) {
+        let active = page == i
+        return Press(scale: 0.92, action: { if !active { Haptic.tick() }; go(i) }) {
             VStack(spacing: 3) {
-                Icon(page == i ? on : off, 24, Am.Navy)
-                label(tr(name), classic ? 12 : 10.5, Am.Navy, page == i && !classic ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.75)
+                Icon(active ? on : off, 22, active ? accentTint : Am.HomeDim)
+                label(tr(name), classic ? 11.5 : 10, active ? Am.Navy : Am.HomeDim, active ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.72)
             }
             .padding(.horizontal, 2).fill()
-            .background { Capsule().fill(Am.Navy.opacity(page == i ? held ? 0.16 : classic ? 0 : 0.09 : 0)).padding(4) }
+            .background {
+                Capsule()
+                    .fill(active ? accentTint.opacity(held ? 0.22 : classic ? 0.08 : 0.14) : .clear)
+                    .padding(4)
+            }
         }
-        .accessibilityLabel(tr(name)).accessibilityAddTraits(page == i ? .isSelected : [])
+        .accessibilityLabel(tr(name)).accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private var slide: some Gesture {

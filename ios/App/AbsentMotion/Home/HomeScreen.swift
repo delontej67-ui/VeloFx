@@ -331,14 +331,18 @@ private struct ProjectsPane: View {
     }
 
     @ViewBuilder private func head(_ filled: Bool) -> some View {
-        VStack(spacing: 0) {
-            if !desk { HomeChips(host: host).padding(.horizontal, -16).padding(.top, tablet ? 8 : 24) }
-            if (filled || inside != nil) && !desk { ListHeader(settings: app.settings, title: inside?.name ?? (host.tab == 0 ? tr(R.home_your_projects) : ""), trash: trash, back: inside == nil ? nil : { folder(nil) }).padding(.top, 13) }
+        VStack(alignment: .leading, spacing: 0) {
+            if !desk {
+                VeloFxHomeHero()
+                    .padding(.top, tablet ? 8 : 16)
+                HomeChips(host: host).padding(.horizontal, -16).padding(.top, 12)
+            }
+            if (filled || inside != nil) && !desk { ListHeader(settings: app.settings, title: inside?.name ?? (host.tab == 0 ? tr(R.home_your_projects) : ""), trash: trash, back: inside == nil ? nil : { folder(nil) }).padding(.top, 14) }
             HStack(spacing: 8) {
                 if app.settings.xmlUpload { ImportButton(icon: HomeIcons.shared.ImportFile, text: tr(host.tab == 1 ? R.home_import_asset_row : R.home_import_project_row), action: host.upload) }
                 if host.tab == 0 && !desk { LinkButton(host: host) }
             }
-            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: tablet ? 560 : .infinity).wide(.leading).padding(.top, 8)
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: tablet ? 560 : .infinity).wide(.leading).padding(.top, 10)
         }
         .padding(.bottom, 12)
     }
@@ -449,6 +453,94 @@ struct SortMenu: View {
     }
 }
 
+private struct VeloFxHomeHero: View {
+    @AppStorage("velofx.editorLayout") private var layoutRaw: String = VeloFxLayout.velofx.rawValue
+    @State private var pickerOpen = false
+
+    private var mode: VeloFxLayout { VeloFxLayout.current(layoutRaw) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    label("YOUR STUDIO", 10.5, mode.accent, .bold).tracking(1.1)
+                    label("Create & edit faster", 21, Am.Navy, .bold).lineLimit(1)
+                    label("Start a project or switch your editor layout.", 12.5, Am.HomeDim).lineLimit(2)
+                }
+                .wide(.leading)
+                Button {
+                    Haptic.tap()
+                    pickerOpen = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "rectangle.3.group")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(mode.accent)
+                        Text(mode.title)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Am.Navy)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(mode.accent.opacity(0.14), in: Capsule())
+                    .overlay { Capsule().strokeBorder(mode.accent.opacity(0.45), lineWidth: 0.9) }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Change editor layout, current: \(mode.title)")
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    Haptic.tap()
+                    HomeChrome.shared.newAsked = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text("New Project")
+                            .font(.system(size: 13.5, weight: .bold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(Am.OnAccent)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 40)
+                    .background(mode.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    Haptic.tap()
+                    pickerOpen = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(mode.accent)
+                        Text("Change Layout")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Am.Navy)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 40)
+                    .background(Am.HomePanel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Am.HomeLine.opacity(0.75), lineWidth: 0.9) }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(14)
+        .background(Am.Card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Am.HomeLine.opacity(0.65), lineWidth: 1) }
+        .layer(pickerOpen) {
+            VeloFxLayoutPickerSheet(selected: $layoutRaw) {
+                pickerOpen = false
+            }
+        }
+    }
+}
+
 private struct ImportFace: View {
     let icon: ImageVector
     let text: String
@@ -459,7 +551,9 @@ private struct ImportFace: View {
             label(text, 14, Am.Navy, .medium).lineSpacing(1.3).lineLimit(3).minimumScaleFactor(0.85).multilineTextAlignment(.leading).wide(.leading)
             Icon(HomeIcons.shared.ChevronRight, 18, Am.HomeMid)
         }
-        .padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity).background(Am.Card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity)
+        .background(Am.Card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Am.HomeLine.opacity(0.55), lineWidth: 0.9) }
     }
 }
 
@@ -509,7 +603,7 @@ private struct ProjectCard: View {
         let shape = RoundedRectangle(cornerRadius: app.settings.homeCards ? 16 : 18, style: .continuous)
         let place = searching ? host.folders.of(info: info)?.name : nil
         Group { if app.settings.homeCards { square(selected, pinned, place) } else { row(selected, pinned, place) } }
-        .background(Am.Card, in: shape).overlay { shape.strokeBorder(selected ? Am.Accent : .clear, lineWidth: 2) }.contentShape(shape)
+        .background(Am.Card, in: shape).overlay { shape.strokeBorder(selected ? Am.Accent : Am.HomeLine.opacity(0.55), lineWidth: selected ? 2 : 0.9) }.contentShape(shape)
         .onTapGesture(perform: act)
         .onLongPressGesture(minimumDuration: 0.4) { Haptic.hold(); choose() }
         .animation(.fast, value: selected)
