@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDisplayName</key>
+	<string>VeloFx</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -48,7 +50,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>AbsentMotion project</string>
+			<string>VeloFx project</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
@@ -95,7 +97,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>app.absentmotion.layer</string>
 			<key>UTTypeDescription</key>
-			<string>AbsentMotion layer</string>
+			<string>VeloFx layer</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
@@ -105,7 +107,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>app.absentmotion.project</string>
 			<key>UTTypeDescription</key>
-			<string>AbsentMotion project</string>
+			<string>VeloFx project</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.zip-archive</string>
@@ -126,7 +128,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>app.absentmotion.effects</string>
 			<key>UTTypeDescription</key>
-			<string>AbsentMotion effect pack</string>
+			<string>VeloFx effect pack</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
@@ -145,7 +147,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>app.absentmotion.backup</string>
 			<key>UTTypeDescription</key>
-			<string>AbsentMotion backup</string>
+			<string>VeloFx backup</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
