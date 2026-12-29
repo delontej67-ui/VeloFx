@@ -31,8 +31,24 @@ struct ToolsTab: View {
         let order = settings.toolOrder.filter { !hidden.contains($0) }
         let more = settings.toolOrder.filter { hidden.contains($0) }
         ScrollView {
-            VStack(spacing: 0) {
-                Color.clear.frame(height: 24)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "wrench.and.screwdriver.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Am.HomeAccent)
+                        label("CREATOR TOOLKIT", 11, Am.HomeAccent, .bold).tracking(1.1)
+                    }
+                    label("Quick Media Tools", 22, Am.Navy, .bold)
+                    label("Trim, compress, merge, extract audio, or enhance media before editing.", 13, Am.HomeDim)
+                        .multilineTextAlignment(.leading)
+                }
+                .padding(16)
+                .wide(.leading)
+                .background(Am.Card, in: cardShape)
+                .overlay { cardShape.strokeBorder(Am.HomeLine.opacity(0.6), lineWidth: 1) }
+                .padding(.top, 16)
+                .padding(.bottom, 14)
                 if wide || tablet { grid(order) } else { VStack(spacing: 12) { ForEach(order, id: \.self) { card($0) } } }
                 if !more.isEmpty {
                     Color.clear.frame(height: order.isEmpty ? 0 : 12)
@@ -174,7 +190,8 @@ private struct ToolCard: View {
                 .wide(.leading).padding(.leading, 16)
                 Icon(HomeIcons.shared.ChevronRight, 24, Am.HomeMid).opacity(addOn ? 0.45 : 1)
             }
-            .padding(16).wide().frame(minHeight: 104).background(Am.Card, in: cardShape)
+            .padding(16).wide().frame(minHeight: 100).background(Am.Card, in: cardShape)
+            .overlay { cardShape.strokeBorder(Am.HomeLine.opacity(0.55), lineWidth: 0.9) }
         }
     }
 }

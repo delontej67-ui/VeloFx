@@ -92,15 +92,18 @@ struct SettingsMain: View {
         VStack(spacing: 0) {
             SettingsHeader(title: tr(R.settings), back: close)
             ScrollView {
-                VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 14) {
                     MainAppCard(settings: settings, whatsNew: whatsNew).enterFade(rise: 24)
-                    SettingsWideTile(section: .customization) { choose(.customization) }.enterFade(rise: 24, delay: 0.025)
+                    label("APPEARANCE & LAYOUT", 11, Am.HomeDim, .bold).tracking(1.2).padding(.leading, 8).padding(.top, 4).accessibilityAddTraits(.isHeader).enterFade(rise: 24, delay: 0.015)
+                    VeloFxLayoutSettingsCard().enterFade(rise: 24, delay: 0.025)
+                    SettingsWideTile(section: .customization) { choose(.customization) }.enterFade(rise: 24, delay: 0.035)
+                    label("WORKSPACE", 11, Am.HomeDim, .bold).tracking(1.2).padding(.leading, 8).padding(.top, 4).accessibilityAddTraits(.isHeader).enterFade(rise: 24, delay: 0.045)
                     SettingsBubble { ForEach(Array(primary.enumerated()), id: \.offset) { i, section in
                         if i > 0 { BubbleDivider() }
                         SectionRow(section: section) { choose(section) }
-                    } }.enterFade(rise: 24, delay: 0.05)
-                    label(tr(R.settings_section_support), 13, Am.HomeDim, .semibold).wide(.leading).padding(.leading, 8).padding(.top, 4).accessibilityAddTraits(.isHeader).enterFade(rise: 24, delay: 0.075)
-                    support.enterFade(rise: 24, delay: 0.1)
+                    } }.enterFade(rise: 24, delay: 0.055)
+                    label(tr(R.settings_section_support).uppercased(), 11, Am.HomeDim, .bold).tracking(1.2).padding(.leading, 8).padding(.top, 4).accessibilityAddTraits(.isHeader).enterFade(rise: 24, delay: 0.075)
+                    support.enterFade(rise: 24, delay: 0.095)
                 }
                 .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 28)
             }
@@ -202,7 +205,7 @@ struct MainAppCard: View {
             HStack(spacing: 14) {
                 AppLogo(size: 56)
                 VStack(alignment: .leading, spacing: 0) {
-                    label("AbsentMotion", 19, Am.HomeInk, .semibold)
+                    label("VeloFx", 19, Am.HomeInk, .semibold)
                     if !version.isEmpty { label(tr(R.about_version, isolated(version, direction)), 14, Am.HomeDim) }
                 }
                 .wide(.leading)
@@ -212,7 +215,9 @@ struct MainAppCard: View {
                 if notes { CardButton(text: tr(R.settings_whats_new), primary: false, busy: false, action: whatsNew) }
             }
         }
-        .padding(16).background(Am.Card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(16)
+        .background(Am.Card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Am.HomeLine.opacity(0.45), lineWidth: 1) }
     }
 }
 

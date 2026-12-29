@@ -28,11 +28,18 @@ private struct LibraryPage: View {
     var body: some View {
         VStack(spacing: 0) {
             if presets { PresetTools(host: host).padding(.top, 14) } else {
-                HStack(spacing: 10) {
-                    Chip(tr(R.template_my_templates), !second, large: true) { animate { second = false } }
-                    Chip(tr(R.template_my_presets), second, large: true) { animate { second = true } }
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        label(second ? "Saved Presets" : "Templates & Presets", 20, Am.Navy, .bold)
+                        label(second ? "Reusable effects and animations you can drop onto any layer." : "Start faster with saved projects or reusable effect presets.", 12.5, Am.HomeDim)
+                            .multilineTextAlignment(.leading)
+                    }
+                    HStack(spacing: 10) {
+                        Chip(tr(R.template_my_templates), !second, large: true) { animate { second = false } }
+                        Chip(tr(R.template_my_presets), second, large: true) { animate { second = true } }
+                    }
                 }
-                .padding(.horizontal, 16).padding(.top, tablet ? 8 : 24).wide(.leading)
+                .padding(.horizontal, 16).padding(.top, tablet ? 10 : 18).padding(.bottom, 4).wide(.leading)
             }
             if onPresets { presetList } else { templateList }
         }
@@ -156,6 +163,7 @@ private struct LibraryCard<Facts: View>: View {
             VStack(alignment: .leading, spacing: 8) { label(title, 17, Am.Navy, .bold).lineLimit(lines).multilineTextAlignment(.leading); facts() }.padding(.leading, 8).padding(.trailing, 48).wide(.leading)
         }
         .frame(minHeight: 96).background(Am.Card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Am.HomeLine.opacity(0.55), lineWidth: 0.9) }
         .task(id: title + key) { shown = await picture() }
     }
 }

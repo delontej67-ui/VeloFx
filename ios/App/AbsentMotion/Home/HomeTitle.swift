@@ -2,10 +2,22 @@ import AmApp
 import SwiftUI
 
 struct HomeTitle: View {
+    @AppStorage("velofx.editorLayout") private var layoutRaw: String = VeloFxLayout.velofx.rawValue
     @State private var began: Date?
+    private var accent: Color { VeloFxLayout.current(layoutRaw).accent }
 
     var body: some View {
-        label(TitleTrick.shared.WORD, 22, Am.Navy, .medium).lineLimit(1).minimumScaleFactor(0.6)
+        HStack(spacing: 6) {
+            Circle()
+                .fill(accent)
+                .frame(width: 7, height: 7)
+            Text(verbatim: "VeloFx")
+                .font(UiType.font(20, .heavy))
+                .tracking(0.6)
+                .foregroundStyle(Am.Navy)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
             .opacity(began == nil ? 1 : 0)
             .overlay {
                 if let began {
