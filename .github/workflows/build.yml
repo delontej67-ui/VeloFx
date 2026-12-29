@@ -37,7 +37,6 @@ jobs:
             git -C "$SKIA" checkout -q FETCH_HEAD
           fi
           python3 "$PWD/tools/skia_sync.py" "$SKIA"
-          python3 "$SKIA/bin/fetch-gn"
           for p in "$PWD"/tools/skia-patches/*.patch; do
             git -C "$SKIA" apply "$p" || true
           done
@@ -90,7 +89,7 @@ jobs:
             libskia.a libskshaper.a libskparagraph.a libskunicode_icu.a \
             libskunicode_core.a pathops libskcms.a libharfbuzz.a \
             libicu.a libpng.a libjpeg.a libwebp.a libwuffs.a \
-            libzlib.a libexpat.a libfreetype2.a
+            libzlib.a libexpat.a
 
       - name: Build unsigned VeloFx iOS app & IPA
         env:
