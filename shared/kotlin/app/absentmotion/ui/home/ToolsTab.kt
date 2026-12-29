@@ -997,7 +997,8 @@ private fun SupportBlock(onWhy: (LinkSite, Int) -> Unit) {
 }
 
 internal fun folderOf(store: app.absentmotion.export.ExportStore, media: SavedMedia): String = store.location(when {
-    media.mime.startsWith("image/") -> Environment.DIRECTORY_PICTURES    media.mime.startsWith("audio/") -> Environment.DIRECTORY_MUSIC
+    media.mime.startsWith("image/") -> Environment.DIRECTORY_PICTURES
+    media.mime.startsWith("audio/") -> Environment.DIRECTORY_MUSIC
     else -> Environment.DIRECTORY_MOVIES
 } + "/" + AppFolder)
 

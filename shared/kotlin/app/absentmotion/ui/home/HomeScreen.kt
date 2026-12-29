@@ -997,7 +997,8 @@ private fun ProjectCard(
                 else facts(info).forEachIndexed { i, row ->
                     if (i > 0) Spacer(Modifier.height(4.dp))
                     Row { row.forEach { (icon, text) -> Fact(icon, text) } }
-                }                if (place != null) FolderFact(place, Am.HomeAccent, Modifier.padding(top = 4.dp))
+                }
+                if (place != null) FolderFact(place, Am.HomeAccent, Modifier.padding(top = 4.dp))
             }
         }
         if (selecting) Box(Modifier.align(corner).size(48.dp), contentAlignment = Alignment.Center) {
