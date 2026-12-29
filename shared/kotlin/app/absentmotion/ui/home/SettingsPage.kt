@@ -238,19 +238,47 @@ private fun Main(
     )
     Column(Modifier.fillMaxSize()) {
         Header(stringResource(R.string.settings), scroll, onClose)
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(scroll)
+                .padding(horizontal = 18.dp).padding(top = 12.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
             Appear(0) { AppCard(settings, onWhatsNew) }
-            Appear(1) { WideTile(SettingsSection.Customization, swatches = true) { onOpen(SettingsSection.Customization) } }
+            Appear(1) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("PERSONALIZE", Modifier.padding(start = 4.dp), color = Am.HomeDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                    WideTile(SettingsSection.Customization, swatches = true) { onOpen(SettingsSection.Customization) }
+                }
+            }
             Appear(2) {
-                SettingsBubble {
-                    primarySections.forEachIndexed { idx, section ->
-                        if (idx > 0) BubbleDivider()
-                        SectionRow(section) { onOpen(section) }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("WORKSPACE CONTROLS", Modifier.padding(start = 4.dp), color = Am.HomeDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        primarySections.forEach { section ->
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                    .background(Am.Card).border(1.dp, Am.HomeLine.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+                                    .clickable { onOpen(section) }.padding(horizontal = 14.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Badge(section.icon, section.tint, 38)
+                                Spacer(Modifier.width(13.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(section.title), color = Am.HomeInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(summary(section), color = Am.HomeDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                Icon(icon("chev"), null, Modifier.size(18.dp), tint = Am.HomeMid)
+                            }
+                        }
                     }
                 }
             }
-            Appear(3) { Text(stringResource(R.string.settings_section_support), Modifier.padding(start = 8.dp, top = 4.dp), color = Am.HomeDim, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
-            Appear(4) { SupportCard(onCrashLogs, onAbout) }
+            Appear(3) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("SUPPORT", Modifier.padding(start = 4.dp), color = Am.HomeDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                    SupportCard(onCrashLogs, onAbout)
+                }
+            }
         }
     }
 }
