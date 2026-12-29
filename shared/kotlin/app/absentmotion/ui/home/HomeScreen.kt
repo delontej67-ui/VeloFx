@@ -974,16 +974,16 @@ private fun ProjectCard(
     val pick = remember { HoldPick() }
     val corner = if (square) Alignment.TopEnd else Alignment.CenterEnd
     Box(
-        modifier.padding(bottom = 12.dp).fillMaxWidth().then(if (square) Modifier.aspectRatio(1f) else Modifier.heightIn(min = 96.dp))
+        modifier.padding(bottom = 14.dp).fillMaxWidth().then(if (square) Modifier.aspectRatio(1f) else Modifier.heightIn(min = 116.dp))
             .onGloballyPositioned { coords[0] = it }
-            .clip(RoundedCornerShape(12.dp)).background(Am.Card)
-            .border(2.dp, animatedColor(if (selected) Am.Accent else Color.Transparent), RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(20.dp)).background(Am.Card)
+            .border(if (selected) 2.dp else 1.dp, animatedColor(if (selected) Am.Accent else Am.HomeLine), RoundedCornerShape(20.dp))
             .combinedClickable(onLongClick = onChoose, onClick = if (selecting) onChoose else onOpen),
     ) {
         if (square) SquareProject(info, version, thumbs, pinned, place)
         else {
-            Thumbnail(info, version, thumbs, Modifier.padding(8.dp))
-            Column(Modifier.padding(start = 104.dp, top = 16.dp, end = 52.dp, bottom = 12.dp)) {
+            Thumbnail(info, version, thumbs, Modifier.padding(10.dp))
+            Column(Modifier.padding(start = 112.dp, top = 18.dp, end = 52.dp, bottom = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (pinned) Icon(HomeIcons.Pin, stringResource(R.string.home_pinned), Modifier.padding(end = 4.dp).size(16.dp), tint = Am.Accent)
                     Text(
