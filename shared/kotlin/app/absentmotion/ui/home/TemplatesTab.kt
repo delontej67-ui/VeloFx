@@ -103,11 +103,21 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
             Spacer(Modifier.height(8.dp))
             PresetTools(savedPresets.isNotEmpty()) { rev++ }
         } else {
-        Spacer(Modifier.height(if (wide) 8.dp else 24.dp))
-        Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(if (wide) 8.dp else 12.dp)) {
-            SubChip(stringResource(R.string.template_my_templates), sub == 0, wide) { sub = 0; menu = null }
-            SubChip(stringResource(R.string.template_my_presets), sub == 1, wide) { sub = 1; menu = null }
-        }
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 12.dp)
+                    .clip(RoundedCornerShape(22.dp)).background(Am.Card)
+                    .border(1.dp, Am.HomeLine, RoundedCornerShape(22.dp)).padding(16.dp),
+            ) {
+                Text("YOUR CREATIVE STARTING POINT", color = Am.HomeAccent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.25.sp)
+                Spacer(Modifier.height(5.dp))
+                Text("Templates & presets", color = Am.HomeInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("Reuse a look or pick up where you left off.", color = Am.HomeDim, fontSize = 12.sp)
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SubChip(stringResource(R.string.template_my_templates), sub == 0, wide) { sub = 0; menu = null }
+                    SubChip(stringResource(R.string.template_my_presets), sub == 1, wide) { sub = 1; menu = null }
+                }
+            }
         }
         Spacer(Modifier.height(13.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
