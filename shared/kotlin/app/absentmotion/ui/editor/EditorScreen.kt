@@ -403,16 +403,30 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             val scroll = androidx.compose.foundation.rememberScrollState()
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-                EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
-                Box(Modifier.fillMaxWidth().weight(1f).tutorialTarget("preview")) {
+                EditorTopBar(
+                    state, onExit,
+                    Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 10.dp, vertical = 3.dp)
+                        .clip(RoundedCornerShape(16.dp)).background(Am.Panel).stillLayer(state)
+                        .enterFade(skip = shown).tutorialGuard(any = true),
+                )
+                Box(
+                    Modifier.fillMaxWidth().weight(1f).padding(horizontal = 9.dp, vertical = 7.dp)
+                        .clip(RoundedCornerShape(20.dp)).background(Am.PreviewBg)
+                        .border(1.dp, Am.Line.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+                        .tutorialTarget("preview"),
+                ) {
                     Preview(state, Modifier.fillMaxSize())
                     (state.drawing as? app.absentmotion.editor.PointMode)?.let { PointOverlay(state, it, Modifier.fillMaxSize()) }
                     Presence(state.previewPanelOpen) { PreviewModePanel(state, Modifier.align(Alignment.CenterEnd).presence(slideX = 0.4f).tutorialGuard(any = true)) }
-                    AnimateButton(state, Modifier.align(Alignment.BottomEnd))
+                    AnimateButton(state, Modifier.align(Alignment.BottomEnd).padding(8.dp))
                     if (state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomStart).padding(12.dp).tutorialTarget("transition"))
                     HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
                 }
-                Box(Modifier.fillMaxWidth().height(46.dp).enterFade(skip = shown).tutorialTarget("playbar")) {
+                Box(
+                    Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 9.dp, vertical = 3.dp)
+                        .clip(RoundedCornerShape(15.dp)).background(Am.Panel)
+                        .enterFade(skip = shown).tutorialTarget("playbar"),
+                ) {
                     PlayBar(state, Modifier.fillMaxSize().stillLayer(state).tutorialGuard(any = true))
                     LevelMeter(state, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.1.dp))
                 }
