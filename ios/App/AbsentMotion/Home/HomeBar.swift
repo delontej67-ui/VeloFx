@@ -16,38 +16,40 @@ struct HomeBar: View {
     private let gap: CGFloat = 64
 
     var body: some View {
-        let plusShape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 28 : max(mode.barRadius + 2, 6), style: .continuous)
-        if flatBar {
-            ZStack(alignment: .top) {
-                tabs.frame(maxWidth: wide ? 600 : .infinity).padding(.top, 6).frame(maxWidth: .infinity)
-                    .background {
-                        Rectangle().fill(Am.Card)
-                            .overlay(alignment: .top) { Rectangle().fill(mode.sharpChrome ? mode.accent.opacity(0.45) : Am.HomeLine).frame(height: 0.9) }
-                            .shadow(color: .black.opacity(mode.sharpChrome ? 0 : 0.25), radius: 7, y: 1)
-                            .ignoresSafeArea()
-                    }
-                    .padding(.top, mode.sharpChrome ? 12 : 16)
-                Press(tr(R.home_new_project), scale: 0.9, action: new) {
-                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(mode.sharpChrome ? 50 : 54).background(accentTint, in: plusShape).shadow(color: accentTint.opacity(mode.sharpChrome ? 0.25 : 0.45), radius: 9, y: 4)
+        let plusShape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 18 : max(mode.barRadius + 2, 8), style: .continuous)
+        VStack(spacing: 8) {
+            tabs
+                .frame(maxWidth: wide ? 620 : .infinity)
+                .padding(.horizontal, 8)
+                .frame(height: 54)
+                .background(Am.Card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(mode.sharpChrome ? mode.accent.opacity(0.3) : Am.HomeLine, lineWidth: 1)
                 }
-            }
-        } else {
-            let barShape = RoundedRectangle(cornerRadius: 31, style: .continuous)
-            ZStack {
-                tabs.glass(barShape)
-                    Press(tr(R.home_new_project), scale: 0.9, action: new) {
-                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: plusShape).shadow(color: accentTint.opacity(0.32), radius: 8, y: 3)
+            Press(tr(R.home_new_project), scale: 0.97, action: new) {
+                HStack(spacing: 9) {
+                    Icon(HomeIcons.shared.Plus, 19, Am.OnAccent)
+                    label(tr(R.home_new_project), 14, Am.OnAccent, .semibold)
+                    Spacer()
+                    Icon(HomeIcons.shared.ProjectsTab, 17, Am.OnAccent.opacity(0.85))
                 }
+                .padding(.horizontal, 16)
+                .frame(maxWidth: wide ? 620 : .infinity)
+                .frame(height: 44)
+                .background(accentTint, in: plusShape)
+                .shadow(color: accentTint.opacity(0.18), radius: 7, y: 2)
             }
-            .frame(maxWidth: wide ? 600 : 460).padding(.horizontal, 14).padding(.bottom, 4)
         }
+        .padding(.horizontal, wide ? 18 : 12)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .background(Am.HomeBg)
     }
-
     private var tabs: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             item(0, R.home_tab_projects, HomeIcons.shared.ProjectsTab, HomeIcons.shared.ProjectsTabOff)
             item(3, R.home_tab_community, HomeIcons.shared.CommunityTabOn, HomeIcons.shared.CommunityTab)
-            Color.clear.frame(width: gap)
             item(1, R.home_tab_templates, HomeIcons.shared.TemplatesTabOn, HomeIcons.shared.TemplatesTab)
             item(2, R.home_tab_tools, HomeIcons.shared.ToolsTabOn, HomeIcons.shared.ToolsTab)
         }
