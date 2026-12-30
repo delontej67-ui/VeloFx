@@ -159,7 +159,7 @@ struct HomeScreen: View {
         case 1: TemplatesTab(app: app, version: version, query: query)
         default:
             if host.tab == 2 { VStack(spacing: 0) { if !desk { HomeChips(host: host).padding(.top, tablet ? 8 : 24) }; TemplatesTab(app: app, version: version, query: query, presets: true) } }
-            else { ProjectsPane(app: app, host: host, query: query, folder: { host.folder = $0; if $0 != nil { search = nil } }, open: open, export: export, trash: { trash = true }) { deleting = host.chosen.count > 1 && host.chosen.contains($0.id) ? picked : [$0] } }
+            else { ProjectsPane(app: app, host: host, query: query, folder: { host.folder = $0; if $0 != nil { search = nil } }, open: open, export: export, trash: { trash = true }, new: new, go: { go($0) }) { deleting = host.chosen.count > 1 && host.chosen.contains($0.id) ? picked : [$0] } }
         }
     }
 }
@@ -319,6 +319,8 @@ private struct ProjectsPane: View {
     let open: (String) -> Void
     let export: (String) -> Void
     let trash: () -> Void
+    let new: () -> Void
+    let go: (Int) -> Void
     let delete: (ProjectInfo) -> Void
     @Environment(\.tablet) private var tablet
     @Environment(\.verticalSizeClass) private var tall
@@ -338,9 +340,11 @@ private struct ProjectsPane: View {
             .onChange(of: host.folder?.id) { reader.scrollTo("head", anchor: .top) }
         }
         .background { if inside != nil { FolderBack { if !desk && !host.chosen.isEmpty { host.chosen = [] } else { folder(nil) } } } }
-        .overlay { if host.loaded && rows.isEmpty { empty } }
+        .overlay { if host.loaded && rows.isEmpty && !hero { empty } }
         .dropDestination(for: URL.self) { urls, _ in take(urls) }
     }
+
+    private var hero: Bool { !desk && host.tab == 0 && inside == nil && query.isEmpty }
 
     private func take(_ urls: [URL]) -> Bool {
         let inbox = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -352,7 +356,8 @@ private struct ProjectsPane: View {
 
     @ViewBuilder private func head(_ filled: Bool) -> some View {
         VStack(spacing: 0) {
-            if !desk { HomeChips(host: host).padding(.horizontal, -16).padding(.top, tablet ? 8 : 24) }
+            if hero { VeloHero(new: new, go: go).padding(.top, 12) }
+            if !desk { HomeChips(host: host).padding(.horizontal, -16).padding(.top, tablet ? 8 : 16) }
             if (filled || inside != nil) && !desk { ListHeader(settings: app.settings, title: inside?.name ?? (host.tab == 0 ? tr(R.home_your_projects) : ""), trash: trash, back: inside == nil ? nil : { folder(nil) }).padding(.top, 13) }
             HStack(spacing: 8) {
                 if app.settings.xmlUpload { ImportButton(icon: HomeIcons.shared.ImportFile, text: tr(host.tab == 1 ? R.home_import_asset_row : R.home_import_project_row), action: host.upload) }
