@@ -37,13 +37,29 @@ struct HomeScreen: View {
     private var screen: some View {
         ZStack {
             HomePicture(settings: app.settings)
-            if desk { deskPage } else { page.modifier(TopBarOver { top }).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: true ? 80 : 78) }.simultaneousGesture(pull) }
-            VStack(spacing: 8) {
-                Pills(pills: host.pills)
-                if !desk && host.canMove && !picked.isEmpty { MovePill { host.asks.moving = picked }.transition(.move(edge: .bottom).combined(with: .opacity)) }
-                if !desk { HomeBar(page: Int(host.page), wide: tablet, classic: app.settings.classicBar, new: new) { go($0) } }
+            if desk {
+                deskPage
+            } else {
+                VStack(spacing: 0) {
+                    top
+                    page
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    VStack(spacing: 8) {
+                        Pills(pills: host.pills)
+                        if host.canMove && !picked.isEmpty {
+                            MovePill { host.asks.moving = picked }
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
+                        HomeBar(page: Int(host.page), wide: tablet, classic: app.settings.classicBar, new: new) { go($0) }
+                    }
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+                    .background(Am.HomeBg)
+                    .animation(.enter, value: picked.isEmpty)
+                }
+                .simultaneousGesture(pull)
+                .ignoresSafeArea(.keyboard)
             }
-            .fill(.bottom).ignoresSafeArea(.keyboard).animation(.enter, value: picked.isEmpty)
         }
         .unread(drawer || settings)
         .overlay { Drawer(open: $drawer, side: side) { SettingsDrawer(settings: app.settings, close: { drawer = false }) { drawer = false; settings = true } } }
