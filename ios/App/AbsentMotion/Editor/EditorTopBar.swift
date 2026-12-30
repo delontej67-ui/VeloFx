@@ -51,7 +51,6 @@ struct EditorTopBar: View {
             }
             if layer == nil {
                 ToolBadges()
-                VeloFxLayoutBadgeButton(compact: true, tint: Am.OnDark)
                 BarButton(ChromeIcons.shared.Gear, tr(R.topbar_project_settings), width: 36) { act { settingsOpen = true } }.tutorialSpot("gear")
                 export
             } else if effects, let layer {
