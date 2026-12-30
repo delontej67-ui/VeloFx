@@ -96,9 +96,7 @@ struct PhoneEditor: View {
                     shape.strokeBorder(mode.accent.opacity(0.32), lineWidth: 0.9)
                 } else if mode.sharpChrome {
                     VStack { Spacer(); Rectangle().fill(mode.accent.opacity(0.45)).frame(height: 1) }
-                } else if false {
-                    VStack { Spacer(); Rectangle().fill(Am.Line.opacity(0.75)).frame(height: 0.8) }
-                }
+
             }
             .padding(.horizontal, floating ? 8 : 0)
             .padding(.top, floating ? 4 : 0)
@@ -114,10 +112,8 @@ struct PhoneEditor: View {
             .clipShape(shape)
             .overlay {
                 if framed {
-                    shape.strokeBorder(mode.accent.opacity(false ? 0.55 : 0.34), lineWidth: 1)
-                } else if false {
-                    Rectangle().strokeBorder(Am.Line, lineWidth: 1)
-                }
+                    shape.strokeBorder(mode.accent.opacity(0.34), lineWidth: 1)
+
             }
             .padding(.horizontal, mode.stageHorizontalPadding)
             .padding(.vertical, mode.stageVerticalPadding)
@@ -126,17 +122,15 @@ struct PhoneEditor: View {
 
     private func playBarView() -> some View {
         let floating = mode.floatingBars
-        let radius: CGFloat = floating ? 22 : (false ? 12 : (false ? 4 : 0))
+        let radius: CGFloat = floating ? 22 : 0
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return PlayBar(state: state)
             .frame(height: mode.playBarHeight)
-            .background(false ? Am.TopBar : mode.floatingBars ? Am.Panel : Am.TimelineBg, in: shape)
+            .background(mode.floatingBars ? Am.Panel : Am.TimelineBg, in: shape)
             .clipShape(shape)
             .overlay {
                 if floating {
                     shape.strokeBorder(mode.accent.opacity(0.4), lineWidth: 1)
-                } else if false {
-                    shape.strokeBorder(Am.Line, lineWidth: 0.9)
                 } else if mode.sharpChrome {
                     VStack { Rectangle().fill(mode.accent.opacity(0.5)).frame(height: 1); Spacer() }
                 }
@@ -144,9 +138,9 @@ struct PhoneEditor: View {
             .overlay(alignment: .bottom) {
                 LevelMeter(host: host).frame(height: 2.1).allowsHitTesting(false)
             }
-            .padding(.horizontal, floating ? 10 : (false ? 8 : 0))
-            .padding(.vertical, false ? 4 : 0)
-            .padding(.top, false ? 4 : 0)
+            .padding(.horizontal, floating ? 10 : 0)
+            .padding(.vertical, 0)
+            .padding(.top, 0)
             .padding(.bottom, floating ? 6 : 0)
             .shadow(color: floating ? .black.opacity(0.4) : .clear, radius: floating ? 10 : 0, y: floating ? 3 : 0)
             .tutorialGuard(any: true)
@@ -191,13 +185,13 @@ struct PhoneEditor: View {
         .clipShape(topShape)
         .overlay(alignment: .top) {
             if rounded {
-                Capsule().fill(mode.accent.opacity(false ? 0.9 : 0.65)).frame(width: false ? 46 : 36, height: 3.5).padding(.top, 5).allowsHitTesting(false)
+                Capsule().fill(mode.accent.opacity(0.65)).frame(width: 36, height: 3.5).padding(.top, 5).allowsHitTesting(false)
             } else if mode.sharpChrome && beside {
                 Rectangle().fill(mode.accent.opacity(0.45)).frame(height: 1).allowsHitTesting(false)
             }
         }
         .overlay {
-            if rounded && false {
+            if false {
                 topShape.strokeBorder(mode.accent.opacity(0.28), lineWidth: 1).allowsHitTesting(false)
             }
         }
