@@ -103,7 +103,7 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
             Spacer(Modifier.height(8.dp))
             PresetTools(savedPresets.isNotEmpty()) { rev++ }
         } else {
-            val cardRadius = app.absentmotion.ui.theme.LayoutStyle.cardRadiusDp.dp
+            val cardRadius = 14.dp
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp, bottom = 12.dp)
                     .clip(RoundedCornerShape(cardRadius)).background(Am.Card)
