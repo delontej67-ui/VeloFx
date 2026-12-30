@@ -114,18 +114,9 @@ struct Stage: View {
             Color.clear.allowsHitTesting(false).modifier(MenuPages(app: app, restored: home.reload))
             Questions(app: app, host: home)
             ToastHost(bottom: app.editor == nil ? 100 : app.editor?.exportOpen == true && !app.isPad ? -20 : 48)
-            if VeloFxLayoutStore.shared.pickerOpen {
-                VeloFxLayoutPickerSheet(settings: app.settings) {
-                    withAnimation(.easeOut(duration: 0.18)) {
-                        VeloFxLayoutStore.shared.pickerOpen = false
-                    }
-                }
-                .zIndex(99)
-            }
         }
         .environment(\.deskMenu, home.menu).onAppear { KeyView.menu = home.menu }
         .animation(.enter, value: app.editor == nil).animation(.enter, value: app.firstRun == nil).animation(.enter, value: app.editingTemplate).animation(.enter, value: app.exportingFromList == nil).animation(.enter, value: PresetSharing.shared.preset == nil)
-        .animation(.enter, value: VeloFxLayoutStore.shared.current)
     }
 
     private func close() { Task { try? await app.close() } }
