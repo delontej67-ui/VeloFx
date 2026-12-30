@@ -69,7 +69,7 @@ private struct RailEditor: View {
     }
 
     private func frame(_ spot: String, _ content: some View, _ rail: some View) -> some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         return ZStack(alignment: .trailing) {
             Group {
                 if let dock { content.frame(height: dock).wide().background(Am.Panel.ignoresSafeArea(edges: .bottom)).overlay(alignment: .top) { Rectangle().fill(mode.sharpChrome ? mode.accent.opacity(0.35) : Am.Line).frame(height: 0.8) }.tutorialSpot(spot).padding(.leading, leftWidth).padding(.bottom, keyboard).fill(.bottom) }
