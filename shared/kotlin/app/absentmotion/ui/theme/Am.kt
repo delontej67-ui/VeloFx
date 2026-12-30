@@ -838,16 +838,6 @@ data class Palette(
             PressHome = Color(0x14FFFFFF),
         )
 
-        fun forLayout(id: String): Palette? = when (id) {
-            "velofx" -> VeloFx
-            "blurrr" -> Blurrr
-            "capcut" -> CapCut
-            "nodevideo" -> NodeVideo
-            "aftereffects" -> AfterEffects
-            "motion" -> null
-            else -> VeloFx
-        }
-
         val BuiltIn: List<Pair<String, Palette>> = listOf("AbsentMotion" to AbsentMotion, "Dark" to Dark, "Daylight" to Daylight, "LightGreen" to LightGreen)
 
         val BuiltInDevices: Map<String, Map<String, Map<String, Color>>> = mapOf(
@@ -941,39 +931,12 @@ object Am {
 }
 
 object LayoutStyle {
-    val ids: List<String> = listOf("velofx", "blurrr", "capcut", "nodevideo", "aftereffects", "motion")
-    var current: String by globalState { mutableStateOf("velofx") }
-
-    val cardRadiusDp: Int get() = when (current) {
-        "blurrr" -> 22
-        "velofx" -> 20
-        "capcut" -> 12
-        "nodevideo" -> 6
-        "aftereffects" -> 3
-        else -> 18
-    }
-
-    val barRadiusDp: Int get() = when (current) {
-        "blurrr" -> 18
-        "velofx" -> 16
-        "capcut" -> 10
-        "nodevideo" -> 4
-        "aftereffects" -> 0
-        else -> 0
-    }
-
-    val stageRadiusDp: Int get() = when (current) {
-        "blurrr" -> 18
-        "velofx" -> 20
-        "capcut" -> 0
-        "nodevideo" -> 6
-        "aftereffects" -> 0
-        else -> 0
-    }
-
-    val floatingBars: Boolean get() = current == "velofx" || current == "blurrr"
-    val bottomPlayBar: Boolean get() = current == "blurrr" || current == "capcut" || current == "aftereffects"
-    val sharpChrome: Boolean get() = current == "nodevideo" || current == "aftereffects"
-    val framedStage: Boolean get() = current == "velofx" || current == "blurrr" || current == "nodevideo"
-    val roundedTimeline: Boolean get() = current == "velofx" || current == "blurrr" || current == "capcut"
+    val cardRadiusDp: Int = 14
+    val barRadiusDp: Int = 10
+    val stageRadiusDp: Int = 8
+    val floatingBars: Boolean = false
+    val bottomPlayBar: Boolean = true
+    val sharpChrome: Boolean = true
+    val framedStage: Boolean = false
+    val roundedTimeline: Boolean = false
 }
