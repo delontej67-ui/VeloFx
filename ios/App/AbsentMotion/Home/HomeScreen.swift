@@ -37,7 +37,7 @@ struct HomeScreen: View {
     private var screen: some View {
         ZStack {
             HomePicture(settings: app.settings)
-            if desk { deskPage } else { page.modifier(TopBarOver { top }).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: app.settings.classicBar || VeloFxLayoutStore.shared.current.prefersFlatHomeBar ? 80 : 78) }.simultaneousGesture(pull) }
+            if desk { deskPage } else { page.modifier(TopBarOver { top }).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: true ? 80 : 78) }.simultaneousGesture(pull) }
             VStack(spacing: 8) {
                 Pills(pills: host.pills)
                 if !desk && host.canMove && !picked.isEmpty { MovePill { host.asks.moving = picked }.transition(.move(edge: .bottom).combined(with: .opacity)) }
@@ -248,7 +248,6 @@ private struct HomeTop: View {
                 if let text = search { SearchField(Binding(get: { text }, set: { if search != nil { search = $0 } }), hint: tr(page == 1 ? R.home_search_templates_hint : R.home_search_hint), home: true, focusNow: true).transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing))) }
                 else { HomeTitle().wide().transition(.opacity).accessibilityAddTraits(.isHeader) }
                 HStack(spacing: 0) {
-                    if !searching { VeloFxLayoutBadgeButton(compact: true, tint: Am.HomeAccent).frame(width: 40, height: 44).transition(.opacity) }
                     if !searching { icon(ChromeIcons.shared.Gear, R.settings_advanced_open, settings).transition(.opacity) }
                     if page < 2 { icon(searching ? HomeIcons.shared.Close : TextIcons.shared.Search, searching ? R.home_close_search : R.home_search) { search = searching ? nil : "" } }
                     else if page == 2 { ToolsCustomizeButton(action: customize) }
