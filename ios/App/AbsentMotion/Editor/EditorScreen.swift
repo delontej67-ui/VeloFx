@@ -213,21 +213,15 @@ struct PhoneEditor: View {
             let wanted = room ?? (beside && !tablet ? max(280, size.height) : Self.wanted(tablet) + (!beside ? mode.extraTimeline : 0))
             let lower = beside ? size.height : room.map { min($0, max(size.height - 88 - 120, 140)) } ?? lowerHeight(size.height, space.safeAreaInsets.bottom)
             let covered = grid ? max(wanted - LowerPanels.strip, LowerPanels.height) : LowerPanels.height
-            let layout = beside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-            layout {
-                if mode.bottomPlayBar && !beside {
-                    topBarView()
+            VStack(spacing: 0) {
+                topBarView()
+                ZStack(alignment: .bottom) {
                     stageView()
-                    timelineDeck(wanted: wanted, lower: lower, covered: covered, beside: beside, bottomInset: space.safeAreaInsets.bottom)
                     playBarView()
-                } else {
-                    VStack(spacing: 0) {
-                        topBarView()
-                        stageView()
-                        playBarView()
-                    }
-                    timelineDeck(wanted: wanted, lower: lower, covered: covered, beside: beside, bottomInset: space.safeAreaInsets.bottom)
+                        .padding(.bottom, 8)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                timelineDeck(wanted: wanted, lower: lower, covered: covered, beside: beside, bottomInset: space.safeAreaInsets.bottom)
             }
         }
         .ignoresSafeArea(.keyboard, edges: naming || named ? .all : [])
