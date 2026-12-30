@@ -18,7 +18,6 @@ struct AbsentMotionApp: App {
         Drawn.shared.parts = Parts()
         IosHost.shared.useSystemBar()
         state = IosAppKt.startApp()
-        VeloFxLayoutStore.shared.applyOnLaunch(settings: state.settings)
         Typing.watch()
     }
 
