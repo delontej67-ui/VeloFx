@@ -96,7 +96,7 @@ struct PhoneEditor: View {
                     shape.strokeBorder(mode.accent.opacity(0.32), lineWidth: 0.9)
                 } else if mode.sharpChrome {
                     VStack { Spacer(); Rectangle().fill(mode.accent.opacity(0.45)).frame(height: 1) }
-
+                }
             }
             .padding(.horizontal, floating ? 8 : 0)
             .padding(.top, floating ? 4 : 0)
@@ -113,7 +113,7 @@ struct PhoneEditor: View {
             .overlay {
                 if framed {
                     shape.strokeBorder(mode.accent.opacity(0.34), lineWidth: 1)
-
+                }
             }
             .padding(.horizontal, mode.stageHorizontalPadding)
             .padding(.vertical, mode.stageVerticalPadding)
