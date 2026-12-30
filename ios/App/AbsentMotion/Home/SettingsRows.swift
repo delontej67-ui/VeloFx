@@ -5,36 +5,9 @@ struct SettingsBubble<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         VStack(spacing: 0, content: content).environment(\.bubble, true).wide().background(Am.Card, in: shape).overlay { shape.strokeBorder(Am.HomeLine.opacity(mode.sharpChrome ? 0.9 : 0.55), lineWidth: max(mode.cardBorderWidth, 0.8)) }.clipShape(shape)
-    }
-}
-
-struct WorkspaceLayoutRow: View {
-    var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
-        PrefPickerRow(title: "Workspace Layout") { _ in
-            Button {
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.88)) {
-                    VeloFxLayoutStore.shared.pickerOpen = true
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Circle().fill(mode.accent).frame(width: 8, height: 8)
-                    label(mode.title, 14, Am.HomeInk, .semibold).lineLimit(1)
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Am.HomeDim)
-                }
-                .padding(.horizontal, 12)
-                .frame(height: 34)
-                .background(Am.HomePanel, in: RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 17 : mode.buttonRadius, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 17 : mode.buttonRadius, style: .continuous)
-                        .strokeBorder(mode.accent.opacity(0.45), lineWidth: 0.9)
-                }
-            }
-            .buttonStyle(.plain)
-        }
     }
 }
 
