@@ -78,7 +78,7 @@ struct EditorTopBar: View {
         let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 15 : mode.buttonRadius, style: .continuous)
         return Press(tr(state.inGroup ? R.export_group : R.topbar_export_share), action: { act { state.playing = false; state.exportOpen = true } }) {
             Group {
-                if mode == .capcut || mode == .blurrr || mode.sharpChrome {
+                if mode.sharpChrome {
                     Icon(ChromeIcons.shared.Share, 17, Am.OnAccent).frame(width: 40, height: 28).background(Am.Accent, in: shape)
                 } else {
                     Icon(ChromeIcons.shared.Share, 18, Am.OnAccent).frame(width: 40, height: 30).glass(shape, tint: Am.Accent, interactive: true)
