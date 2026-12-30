@@ -12,7 +12,7 @@ struct HomeBar: View {
     @Environment(\.layoutDirection) private var direction
     private var mode: VeloFxLayout { VeloFxLayout.current }
     private var accentTint: Color { mode.accent }
-    private var flatBar: Bool { true }
+    private var flatBar: Bool { !classic }
     private let gap: CGFloat = 64
 
     var body: some View {
