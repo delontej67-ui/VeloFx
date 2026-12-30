@@ -107,7 +107,7 @@ private struct AddMoreTools: View {
     let action: () -> Void
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         Press(scale: 0.98, action: action) {
             HStack(spacing: 10) {
@@ -138,7 +138,7 @@ private struct AddToolsSheet: View {
 
     private func row(_ id: String) -> some View {
         let tool = ToolsTabKt.toolInfo(id: id)
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         let badge = RoundedRectangle(cornerRadius: mode.badgeRadius == 999 ? 22 : mode.badgeRadius, style: .continuous)
         return HStack(spacing: 0) {
@@ -169,7 +169,7 @@ private struct ToolCard: View {
     }
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         let badge = RoundedRectangle(cornerRadius: mode.badgeRadius == 999 ? 28 : mode.badgeRadius + 2, style: .continuous)
         Press(scale: 0.98, action: action) {
