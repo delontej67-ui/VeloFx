@@ -172,8 +172,6 @@ struct CustomizationAppearanceRows: View {
     let host: SettingsHost
 
     var body: some View {
-        WorkspaceLayoutRow()
-        PrefDivider()
         ThemeRow(settings: settings, host: host)
         PrefDivider()
         AccentRow(settings: settings)
