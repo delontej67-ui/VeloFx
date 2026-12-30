@@ -534,27 +534,3 @@ extension EnvironmentValues {
     var library: AddLibrary? { get { self[LibraryKey.self] } set { self[LibraryKey.self] = newValue } }
     var editorScope: Kotlinx_coroutines_coreCoroutineScope? { get { self[ScopeKey.self] } set { self[ScopeKey.self] = newValue } }
 }
-
-// Fixed VeloFx appearance configuration. Layout presets were removed; existing
-// screens read these values to keep a consistent, buildable visual style.
-enum VeloFxLayout: Equatable {
-    case velofx
-    case blurrr
-    case capcut
-
-    var floatingBars: Bool { false }
-    var sharpChrome: Bool { true }
-    var buttonRadius: CGFloat { 8 }
-    var topBarHeight: CGFloat { 48 }
-    var prefersCompactCards: Bool { false }
-    var cardRadius: CGFloat { 12 }
-    var barRadius: CGFloat { 12 }
-    var cardBorderWidth: CGFloat { 1 }
-    var badgeRadius: CGFloat { 12 }
-}
-
-final class VeloFxLayoutStore {
-    static let shared = VeloFxLayoutStore()
-    var current: VeloFxLayout = .velofx
-    private init() {}
-}
