@@ -44,7 +44,7 @@ private struct RailEditor: View {
             if layerSide { frame("side_panel", layerPart, PanelRail(state: state)) }
             else { AddPopup(state: state, library: host.library) { content, rail in AnyView(frame("add", content, rail)) } }
             if state.easingOpen {
-                let mode = VeloFxLayoutStore.shared.current
+                let mode = VeloFxLayout.current
                 let popShape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
                 Color.black.opacity(0.22).padding(.trailing, edge).ignoresSafeArea().contentShape(Rectangle()).onTapGesture { state.easingOpen = false }.accessibilityHidden(true).transition(.opacity)
                 EasingPanel(state: state).frame(width: 420, height: 256).clipShape(popShape)
@@ -91,7 +91,6 @@ private struct LeftRail: View {
         let layer = state.selected
         VStack(spacing: 0) {
             BarButton(ChromeIcons.shared.Exit, tr(R.topbar_exit_to_project_list), width: leftWidth, action: exit).frame(height: 42)
-            VeloFxLayoutBadgeButton(compact: true, tint: Am.OnDark).frame(width: leftWidth, height: 34)
             PreviewModePanel(state: state).fill()
             line
             BarButton(ChromeIcons.shared.Undo, tr(R.play_undo), width: leftWidth, enabled: state.canUndo) { state.undo() }.frame(height: 38).tutorialSpot("undo")
