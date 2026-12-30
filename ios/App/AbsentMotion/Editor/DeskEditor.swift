@@ -156,12 +156,11 @@ private struct DeskTopBar: View {
             }
             .padding(.leading, 8).wide(.leading)
             ToolBadges()
-            VeloFxLayoutBadgeButton(compact: true, tint: Am.OnDark)
             BarButton(ChromeIcons.shared.Undo, tr(R.play_undo), height: topHeight, enabled: state.canUndo) { state.undo() }.tutorialSpot("undo")
             BarButton(ChromeIcons.shared.Redo, tr(R.play_redo), height: topHeight, enabled: state.canRedo) { state.redo() }.tutorialSpot("redo")
             BarButton(ChromeIcons.shared.Gear, tr(R.topbar_project_settings), height: topHeight) { Focus.drop(); settings = true }.tutorialSpot("gear")
             Press(action: { Focus.drop(); state.playing = false; state.exportOpen = true }) {
-                let mode = VeloFxLayoutStore.shared.current
+                let mode = VeloFxLayout.current
                 label(tr(state.inGroup ? R.export_group : R.desk_export), 13, Am.OnAccent, .medium).lineLimit(1).padding(.horizontal, 16).frame(height: 32).background(Am.Accent).rounded(mode.buttonRadius == 999 ? 16 : mode.buttonRadius)
             }
             .fixedSize().padding(.leading, 8).padding(.trailing, 6).tutorialSpot("export").tutorialGuard()
