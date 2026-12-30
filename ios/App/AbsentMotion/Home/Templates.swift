@@ -144,7 +144,7 @@ private struct LibraryCard<Facts: View>: View {
     @State private var shown: UIImage?
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         HStack(spacing: 0) {
             ZStack {
