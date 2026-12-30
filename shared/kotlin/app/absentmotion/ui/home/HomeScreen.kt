@@ -973,7 +973,7 @@ private fun ProjectCard(
     val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val pick = remember { HoldPick() }
     val corner = if (square) Alignment.TopEnd else Alignment.CenterEnd
-    val cardRadius = app.absentmotion.ui.theme.LayoutStyle.cardRadiusDp.dp
+    val cardRadius = 14.dp
     Box(
         modifier.padding(bottom = 14.dp).fillMaxWidth().then(if (square) Modifier.aspectRatio(1f) else Modifier.heightIn(min = 116.dp))
             .onGloballyPositioned { coords[0] = it }
