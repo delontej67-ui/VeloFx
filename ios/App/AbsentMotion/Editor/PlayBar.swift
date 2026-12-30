@@ -8,7 +8,7 @@ struct PlayBar: View {
     @State private var copyAt = CGRect.zero
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         HStack(spacing: 0) {
             if !transportOnly {
                 cell(ChromeIcons.shared.Undo, R.play_undo, enabled: state.canUndo) { state.undo() }.tutorialSpot("undo")
@@ -46,7 +46,7 @@ struct PlayButton: View {
     @State private var frame = CGRect.zero
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let settings = state.settings, active = state.playing || state.countInRemaining > 0
         let accentPlay = mode == .blurrr || mode == .capcut || mode == .velofx
         let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 18 : 6, style: .continuous)
