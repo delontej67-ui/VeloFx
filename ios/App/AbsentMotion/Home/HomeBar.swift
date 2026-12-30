@@ -10,9 +10,9 @@ struct HomeBar: View {
     @State private var held = false
     @State private var width: CGFloat = 1
     @Environment(\.layoutDirection) private var direction
-    private var mode: VeloFxLayout { VeloFxLayoutStore.shared.current }
+    private var mode: VeloFxLayout { VeloFxLayout.current }
     private var accentTint: Color { mode.accent }
-    private var flatBar: Bool { classic || mode.prefersFlatHomeBar }
+    private var flatBar: Bool { true }
     private let gap: CGFloat = 64
 
     var body: some View {
@@ -32,18 +32,11 @@ struct HomeBar: View {
                 }
             }
         } else {
-            let barShape = RoundedRectangle(cornerRadius: mode == .blurrr ? 26 : 31, style: .continuous)
+            let barShape = RoundedRectangle(cornerRadius: 31, style: .continuous)
             ZStack {
                 tabs.glass(barShape)
-                    .overlay { if mode == .blurrr { barShape.strokeBorder(accentTint.opacity(0.28), lineWidth: 1) } }
-                Press(tr(R.home_new_project), scale: 0.9, action: new) {
-                    Group {
-                        if mode == .blurrr {
-                            Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: plusShape).shadow(color: accentTint.opacity(0.45), radius: 12, y: 3)
-                        } else {
-                            Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).glass(plusShape, tint: accentTint, interactive: true)
-                        }
-                    }
+                    Press(tr(R.home_new_project), scale: 0.9, action: new) {
+                    Icon(HomeIcons.shared.Plus, 24, Am.OnAccent).box(56).background(accentTint, in: plusShape).shadow(color: accentTint.opacity(0.32), radius: 8, y: 3)
                 }
             }
             .frame(maxWidth: wide ? 600 : 460).padding(.horizontal, 14).padding(.bottom, 4)
