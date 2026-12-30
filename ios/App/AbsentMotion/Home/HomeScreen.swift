@@ -235,29 +235,28 @@ private struct HomeTop: View {
 
     var body: some View {
         let searching = search != nil
-        let mode = VeloFxLayoutStore.shared.current
-        let clusterShape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 22 : max(mode.barRadius, 4), style: .continuous)
-        GlassGroup {
-            HStack(spacing: 8) {
-                HStack(spacing: 0) {
-                    icon(HomeIcons.shared.Menu, R.settings, menu)
-                    if !searching { ChangelogButton(settings: app.settings).transition(.opacity) }
-                }
-                .glass(clusterShape)
-                .overlay { if mode.sharpChrome { clusterShape.strokeBorder(mode.accent.opacity(0.35), lineWidth: 0.8) } }
-                if let text = search { SearchField(Binding(get: { text }, set: { if search != nil { search = $0 } }), hint: tr(page == 1 ? R.home_search_templates_hint : R.home_search_hint), home: true, focusNow: true).transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing))) }
-                else { HomeTitle().wide().transition(.opacity).accessibilityAddTraits(.isHeader) }
-                HStack(spacing: 0) {
-                    if !searching { icon(ChromeIcons.shared.Gear, R.settings_advanced_open, settings).transition(.opacity) }
-                    if page < 2 { icon(searching ? HomeIcons.shared.Close : TextIcons.shared.Search, searching ? R.home_close_search : R.home_search) { search = searching ? nil : "" } }
-                    else if page == 2 { ToolsCustomizeButton(action: customize) }
-                }
-                .glass(clusterShape)
-                .overlay { if mode.sharpChrome { clusterShape.strokeBorder(mode.accent.opacity(0.35), lineWidth: 0.8) } }
-                .padding(.trailing, page > 2 ? 44 : 0)
+        HStack(spacing: 10) {
+            icon(HomeIcons.shared.Menu, R.settings, menu)
+            if !searching { ChangelogButton(settings: app.settings).transition(.opacity) }
+            if let text = search {
+                SearchField(Binding(get: { text }, set: { if search != nil { search = $0 } }), hint: tr(page == 1 ? R.home_search_templates_hint : R.home_search_hint), home: true, focusNow: true)
+                    .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .trailing)))
+            } else {
+                HomeTitle().wide().transition(.opacity).accessibilityAddTraits(.isHeader)
             }
+            Spacer(minLength: 6)
+            if page == 2 { ToolsCustomizeButton(action: customize) }
+            if page < 2 {
+                icon(searching ? HomeIcons.shared.Close : TextIcons.shared.Search, searching ? R.home_close_search : R.home_search) { search = searching ? nil : "" }
+            }
+            icon(ChromeIcons.shared.Gear, R.settings_advanced_open, settings)
         }
-        .padding(.horizontal, 12).fill().animation(.fast, value: searching)
+        .padding(.horizontal, 16)
+        .frame(height: 58)
+        .background(Am.HomeBg)
+        .overlay(alignment: .bottom) { Rectangle().fill(Am.HomeLine.opacity(0.9)).frame(height: 1) }
+        .fill()
+        .animation(.fast, value: searching)
     }
 
     private func icon(_ vector: ImageVector, _ name: Int32, _ action: @escaping () -> Void) -> some View { Press(tr(name), action: action) { Icon(vector, 24, Am.Navy).box(44) } }
@@ -459,7 +458,7 @@ private struct ImportFace: View {
     let text: String
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         HStack(spacing: 8) {
             Icon(icon, 22, mode.prefersCompactCards ? Am.HomeAccent : Am.Navy)
@@ -514,7 +513,7 @@ private struct ProjectCard: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let selected = host.chosen.contains(info.id), pinned = app.settings.pinned.contains(info.id)
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         let place = searching ? host.folders.of(info: info)?.name : nil
