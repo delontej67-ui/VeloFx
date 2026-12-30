@@ -168,7 +168,7 @@ struct SettingsWideTile: View {
     let action: () -> Void
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         Press(tr(section.title), scale: 0.97, action: action) {
             HStack(spacing: 14) {
@@ -198,7 +198,7 @@ struct MainAppCard: View {
     private let notes = WhatsNewNotes.shared.currentName(context: Desk.shared.context) != nil
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.cardRadius, style: .continuous)
         let version = IosPlatformKt.appVersion().trimmingCharacters(in: .whitespacesAndNewlines)
         VStack(spacing: 16) {
@@ -226,7 +226,7 @@ struct CardButton: View {
     let action: () -> Void
 
     var body: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 24 : mode.buttonRadius, style: .continuous)
         let ink = primary ? Am.OnAccent : Am.HomeInk
         Press(text, scale: 0.97, action: action) {
