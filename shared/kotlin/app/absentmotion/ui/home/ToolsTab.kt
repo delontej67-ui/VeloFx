@@ -276,7 +276,7 @@ internal fun ToolsTab(modifier: Modifier, store: ProjectStore, settings: AppSett
             }
         }
     }
-    val heroRadius = app.absentmotion.ui.theme.LayoutStyle.cardRadiusDp.dp
+    val heroRadius = 14.dp
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (PlatformFeatures.desktop) 28.dp else 16.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 18.dp)
