@@ -65,7 +65,7 @@ struct EditorTopBar: View {
             }
         }
         .frame(maxHeight: .infinity)
-        .background((layer == nil ? (VeloFxLayoutStore.shared.current.floatingBars ? Am.Panel : Am.TopBar) : inPanel ? Am.Button : Am.TopBar).ignoresSafeArea(edges: place == .whole ? [.top, .horizontal] : .top))
+        .background((layer == nil ? (VeloFxLayout.current.floatingBars ? Am.Panel : Am.TopBar) : inPanel ? Am.Button : Am.TopBar).ignoresSafeArea(edges: place == .whole ? [.top, .horizontal] : .top))
         .animation(.enter, value: layer?.id)
         .animation(.enter, value: state.panel)
         .layer(settingsOpen) { ProjectSettingsPopup(state: state) { settingsOpen = false } }
@@ -74,7 +74,7 @@ struct EditorTopBar: View {
     }
 
     private var export: some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 15 : mode.buttonRadius, style: .continuous)
         return Press(tr(state.inGroup ? R.export_group : R.topbar_export_share), action: { act { state.playing = false; state.exportOpen = true } }) {
             Group {
