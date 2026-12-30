@@ -68,7 +68,7 @@ struct DrawerQuickItem: View {
             }
             .padding(.horizontal, 6)
         case "crash": LinkRow(tr(R.crash_logs)) { open(id) }
-        case "theme": card { VStack(spacing: 0) { WorkspaceLayoutRow(); PrefDivider(); ThemeRow(settings: settings, host: host) } }
+        case "theme": card { ThemeRow(settings: settings, host: host) }
         case "accent": card { AccentRow(settings: settings) }
         case "font": card { FontRow(settings: settings, host: host) }
         case "duration": card { DurationRow(settings: settings) }
@@ -87,7 +87,7 @@ struct DrawerQuickItem: View {
     }
 
     private func card<Inside: View>(@ViewBuilder _ inside: () -> Inside) -> some View {
-        let mode = VeloFxLayoutStore.shared.current
+        let mode = VeloFxLayout.current
         return inside().wide().background(Am.HomePanel, in: RoundedRectangle(cornerRadius: min(mode.cardRadius, 12), style: .continuous)).padding(.horizontal, 6)
     }
 }
