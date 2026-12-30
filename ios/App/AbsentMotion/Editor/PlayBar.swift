@@ -26,7 +26,7 @@ struct PlayBar: View {
             }
         }
         .frame(maxHeight: .infinity)
-        .background(mode.floatingBars ? Am.Panel : mode == .capcut ? Am.TopBar : Am.TimelineBg)
+        .background(mode.floatingBars ? Am.Panel : Am.TimelineBg)
         .layer(copying) { CopyPasteMenu(state: state, at: copyAt) { copying = false } }
     }
 
@@ -48,13 +48,13 @@ struct PlayButton: View {
     var body: some View {
         let mode = VeloFxLayout.current
         let settings = state.settings, active = state.playing || state.countInRemaining > 0
-        let accentPlay = mode == .blurrr || mode == .capcut || mode == .velofx
+        let accentPlay = true
         let shape = RoundedRectangle(cornerRadius: mode.buttonRadius == 999 ? 18 : 6, style: .continuous)
         return Press(tr(active ? R.play_pause : R.play_play), long: { options = true }, action: { state.togglePlayback() }) {
             Group {
                 if accentPlay {
                     Icon(active ? ChromeIcons.shared.Pause : settings.loopingPlay && loops ? ChromeIcons.shared.PlayRepeat : ChromeIcons.shared.Play, 20, Am.OnAccent)
-                        .frame(width: mode == .capcut ? 42 : 38, height: 32)
+                        .frame(width: 38, height: 32)
                         .background(Am.Accent, in: shape)
                 } else {
                     Icon(active ? ChromeIcons.shared.Pause : settings.loopingPlay && loops ? ChromeIcons.shared.PlayRepeat : ChromeIcons.shared.Play, 24)
